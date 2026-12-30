@@ -72,7 +72,7 @@ function isRecord(v: unknown): v is Record<string, unknown> {
  *  and there is no lead form below her, only the button that passes the question on. */
 export function askVoice(text: string): string {
   const parts = text.split(/(?<=[.!?…])\s+|\n+/);
-  const kept = parts.filter((x) => !/form\b.*(bên dưới|dưới đây)|khung\s.*gửi cho sếp/i.test(x));
+  const kept = parts.filter((x) => !/form\b.*(bên dưới|dưới đây)|khung\s.*gửi cho sếp|\S+@\S+\.com/i.test(x));
   if (kept.length < parts.length) kept.push("Bạn bấm “Gửi câu này cho Bill” để hỏi thẳng anh ấy nhé.");
   const word = (w: string) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu");
   return kept
@@ -81,15 +81,11 @@ export function askVoice(text: string): string {
     .replace(word("sếp"), "anh ấy").replace(word("Sếp"), "Anh ấy")
     .replace(word("anh/chị"), "bạn").replace(word("Anh/chị"), "Bạn")
     .replace(/(?<!\p{L})(?<!(?:trẻ|anh|chị|đàn|các) )em(?!\p{L})/gu, "mình").replace(word("Em"), "Mình")
-    // she calls a client "anh"; a viewer is "bạn", while "anh Bill" and "anh ấy" stay
-    .replace(/(?<!\p{L})Anh(?= )(?! (?:Bill|ấy|em|chị)(?!\p{L}))/gu, "Bạn")
-    .replace(/(?<!\p{L})anh(?= (?:có thể|muốn|cần|thử|hỏi|chơi|tải|xem|vào|gửi|bấm|thả|sẽ thấy)(?!\p{L}))/gu, "bạn")
+    // she calls a client "anh": a viewer is "bạn", but only before what a viewer does, since "anh" alone is often Bill
+    .replace(/(?<!\p{L})(a)nh(?= (?:có thể|muốn|cần|thử|hỏi|chơi(?! VR)|tải|xem|vào|gửi|bấm|chạm|kéo|thả|bưng|sẽ thấy)(?!\p{L}))/giu, (_, a) => (a === "A" ? "Bạn" : "bạn"))
     .replace(/\s+ạ(?=[.,!?…]|$)/gu, "")
     .trim();
 }
-
-/** The studio's own Lucy tells clients about Bill's career; here he keeps the same facts for his video. */
-const SPOILER = /FPT|akaVerse|Gameloft|Golden Sea|CurlyBlue|\bGEM\b|Kỹ thuật phần mềm|Software Engineer|học bổng|scholarship|studio (chỉ )?(có )?một người|một mình (anh |sếp )?Bill|one-man|one-person/i;
 
 export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string }> {
   try {
@@ -103,7 +99,7 @@ export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string
     if (!r.ok) return { ok: false, text: ASK.chat.error };
     const data: unknown = await r.json();
     if (isRecord(data) && typeof data.answer === "string" && data.answer.trim()) {
-      return { ok: true, text: SPOILER.test(data.answer) ? ASK.chat.secret : askVoice(data.answer.trim()) };
+      return { ok: true, text: askVoice(data.answer.trim()) };
     }
     return { ok: false, text: ASK.chat.error };
   } catch {
