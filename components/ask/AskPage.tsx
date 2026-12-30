@@ -1,51 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ASK, GUESSES, type Faq, type FoxPose, type Guess, type Pose } from "@/content/ask";
-import { askLucyApi, fetchResults, formatGuessShare, matchFaq, postGuess, type Results as ResultsData } from "@/lib/ask";
+import { ASK, type Faq, type FoxPose, type Pose } from "@/content/ask";
+import { askLucyApi, matchFaq } from "@/lib/ask";
 import { Icon } from "@/components/icons";
 import { Chat, type ChatTurn } from "./Chat";
-import { GuessGame, type GuessTurn } from "./GuessGame";
 import { QuestionForm, type FormDraft, type FormStatus } from "./QuestionForm";
-import { Results } from "./Results";
 import { Stage, type Scene } from "./Stage";
 
-const steps = ["form", "chat", "guess"] as const;
+const steps = ["form", "chat"] as const;
 type Step = (typeof steps)[number];
 
 function readStepFromLocation(): Step {
-  if (typeof window === "undefined") return "form";
-  const hash = window.location.hash;
-  if (hash === "#chat") return "chat";
-  if (hash === "#gui") return "form";
-  const state: unknown = window.history.state;
-  if (typeof state === "object" && state !== null && (state as { askStep?: unknown }).askStep === "guess") {
-    return "guess";
-  }
-  return "form";
+  return typeof window !== "undefined" && window.location.hash === "#chat" ? "chat" : "form";
 }
 
 export function AskPage() {
   const [step, setStep] = useState<Step>("form");
   const [focusSeq, setFocusSeq] = useState(0);
-
-  // Guess game state (preserved across #chat / #gui jumps and browser Back)
-  const [guessIndex, setGuessIndex] = useState(0);
-  const [guessTurns, setGuessTurns] = useState<Record<string, GuessTurn>>({});
-  const guessReqSeq = useRef(0);
-
-  // The day of the answers: until then the server only says when to come back
-  const [results, setResults] = useState<ResultsData | null>(null);
-  const loadResults = useCallback(async () => setResults((await fetchResults()) ?? null), []);
-  useEffect(() => void loadResults(), [loadResults]);
-  useEffect(() => {
-    if (!results?.open || !results.publishAt) return;
-    const wait = Date.parse(results.publishAt) - Date.now();
-    if (wait > 86_400_000) return;
-    const timer = window.setTimeout(loadResults, Math.max(wait, 0) + 1500);
-    return () => window.clearTimeout(timer);
-  }, [results, loadResults]);
-  const revealed = results && !results.open ? results : null;
 
   // Chat state
   const [chatBusy, setChatBusy] = useState(false);
@@ -85,7 +57,7 @@ export function AskPage() {
   const navigate = useCallback((next: Step) => {
     if (typeof window !== "undefined") {
       const base = `${window.location.pathname}${window.location.search}`;
-      const url = next === "chat" ? `${base}#chat` : next === "form" ? `${base}#gui` : base;
+      const url = `${base}${next === "chat" ? "#chat" : "#gui"}`;
       const currentState = typeof window.history.state === "object" && window.history.state !== null ? window.history.state : {};
       if (window.location.pathname + window.location.search + window.location.hash !== url || currentState.askStep !== next) {
         // Next.js adds its own fields; copying them here would make it miss the new address
@@ -108,44 +80,15 @@ export function AskPage() {
     [navigate],
   );
 
-  const handlePickGuess = async (g: Guess, optionId: string) => {
-    const seq = ++guessReqSeq.current;
-    setGuessTurns((prev) => ({ ...prev, [g.id]: { optionId, waiting: true } }));
-    const reply = await postGuess(g.id, optionId);
-    if (seq !== guessReqSeq.current) return;
-    if (!reply.ok && reply.closed) return void loadResults();
-    if (reply.ok && reply.ticket) {
-      const { ticket } = reply;
-      setResults((r) => (r && !r.open ? r : { open: true, publishAt: r?.publishAt ?? null, ticket }));
-    }
-    const share = formatGuessShare(reply);
-    setGuessTurns((prev) => ({ ...prev, [g.id]: { optionId, waiting: false, share } }));
-    setHopSeq((n) => n + 1);
-  };
-
-  const replay = () => {
-    setGuessIndex(0);
-    setGuessTurns({});
-  };
-
-  // another tab or question starts at the characters again: their reaction is half the fun
+  // another tab starts at the characters again: their reaction is half the fun
   const cardRef = useRef<HTMLDivElement>(null);
-  const place = `${step}-${guessIndex}`;
-  const shownPlace = useRef(place);
+  const shownStep = useRef(step);
   useEffect(() => {
-    if (shownPlace.current === place) return;
-    shownPlace.current = place;
+    if (shownStep.current === step) return;
+    shownStep.current = step;
     const top = cardRef.current?.getBoundingClientRect().top ?? 0;
     if (top < 73) window.scrollTo({ top: window.scrollY + top - 85, behavior: "instant" });
-  }, [place]);
-
-  const handleNextGuess = () => {
-    if (guessIndex < GUESSES.length - 1) {
-      setGuessIndex((i) => i + 1);
-    } else {
-      selectTab("chat");
-    }
-  };
+  }, [step]);
 
   const handleSelectFaq = (faq: Faq, question = faq.q) => {
     chatReqSeq.current++;
@@ -156,7 +99,7 @@ export function AskPage() {
     });
     setChatTurn({
       question,
-      answer: revealed && Object.hasOwn(revealed.answers, faq.id) ? ASK.chat.revealed : faq.a,
+      answer: faq.a,
       faqId: faq.id,
       canPass: faq.tier === "story" || faq.tier === "bill",
       suggest: faq.suggest,
@@ -183,24 +126,12 @@ export function AskPage() {
     if (status === "sent") setHopSeq((n) => n + 1);
   }, []);
 
-  const guess = GUESSES[guessIndex];
-  const turn = guessTurns[guess.id];
-
   function selectTab(next: Step) {
-    if (step !== next) {
-      if (next === "guess" && guessIndex === GUESSES.length - 1 && turn && !turn.waiting) replay();
-      navigate(next);
-    }
+    if (step !== next) navigate(next);
     tabs.current?.querySelector<HTMLButtonElement>(`#ask-tab-${next}`)?.focus();
   }
 
   const scene = (): Scene => {
-    if (step === "guess") {
-      if (revealed) return { line: ASK.results.stage, lucy: "explain", fox: revealed.won ? "cheer" : "shock" };
-      if (turn?.waiting) return { line: ASK.chat.thinking, lucy: "think", fox: "think" };
-      if (turn) return { line: ASK.guess.reactions[guessIndex], lucy: "explain", fox: guess.fox };
-      return { line: ASK.guess.lead, lucy: "think", fox: "smug" };
-    }
     if (step === "chat") {
       if (chatBusy) return { line: ASK.chat.thinking, lucy: "think", fox: "think" };
       if (chatTurn) return { line: chatTurn.faqId === "private" ? ASK.chat.declined : ASK.chat.more, ...chatPoses };
@@ -235,7 +166,7 @@ export function AskPage() {
                 key === step ? "bg-card " + (key === "chat" ? "text-lav" : "text-amber") : "text-soft hover:text-white"
               }`}
             >
-              <Icon name={key === "form" ? "email" : key === "chat" ? "chat" : "pad"} size={19} />
+              <Icon name={key === "form" ? "email" : "chat"} size={19} />
               {ASK.tabs[key]}
               {key === step && <span className="absolute -bottom-px h-1 w-3/4 rounded-full bg-current" />}
             </button>
@@ -266,19 +197,6 @@ export function AskPage() {
                 onSelectFaq={handleSelectFaq}
                 onSubmitText={handleSubmitChat}
                 onPassToForm={(item) => openFormWithDraft(item.question, item.suggest, item.topic)}
-              />
-            )}
-            {key === "guess" && step === key && revealed && <Results data={revealed} />}
-            {key === "guess" && step === key && !revealed && (
-              <GuessGame
-                ticket={results?.open ? results.ticket : null}
-                publishAt={results?.open ? results.publishAt : null}
-                index={guessIndex}
-                turn={turn}
-                onPick={handlePickGuess}
-                onNext={handleNextGuess}
-                onReplay={replay}
-                onSkipToChat={() => selectTab("chat")}
               />
             )}
           </div>

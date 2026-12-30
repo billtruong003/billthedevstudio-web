@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ASK, QUESTION_TOPICS, REWARD } from "@/content/ask";
+import { ASK, QUESTION_TOPICS } from "@/content/ask";
 import { fetchSimilarCount, postQuestion } from "@/lib/ask";
 import { Icon } from "@/components/icons";
 import { Reply } from "./Reply";
@@ -172,17 +172,11 @@ export function QuestionForm({
             <p className="m-0 mt-1 text-[28px] font-black tracking-[0.08em] text-amber sm:text-[32px]">
               {sentCode}
             </p>
-            {REWARD.live && <p className="m-0 text-[15px] text-soft">{ASK.form.reward.replace("{n}", String(REWARD.coins))}</p>}
           </div>
-          {REWARD.live && (
-            <a href={REWARD.url + sentCode} target="_blank" rel="noopener" className="ask-primary mt-3 no-underline">
-              {ASK.form.claim}
-            </a>
-          )}
         </Reply>
         <Donate code={sentCode} />
 
-        <button type="button" onClick={resetForAnother} className={REWARD.live ? "min-h-[46px] font-extrabold hover:text-amber" : "ask-primary"}>
+        <button type="button" onClick={resetForAnother} className="ask-primary">
           {ASK.form.another}
         </button>
       </section>
