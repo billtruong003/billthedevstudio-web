@@ -1,0 +1,129 @@
+// Everything Lucy says on /ask/. This repo is public: only facts Bill has already made public go here.
+// `tier`: public = Lucy answers; story = she says a little and offers to pass the question on;
+// bill = she never answers, Bill does (also for anything he has not approved yet); private = she declines.
+
+export type Pose = "wave" | "explain" | "present" | "think" | "neutral";
+export type FoxPose = "smug" | "shock" | "think" | "cheer" | "point";
+export type Tier = "public" | "story" | "bill" | "private";
+
+export type Guess = {
+  id: string;
+  question: string;
+  options: { id: string; label: string }[];
+  /** the right option, or null while Bill keeps the answer for the video */
+  answer: string | null;
+  reveal: string;
+  fox: FoxPose;
+};
+
+export const GUESSES: Guess[] = [
+  {
+    id: "age", question: "Bạn đoán Bill bao nhiêu tuổi?", answer: null, fox: "think",
+    options: [{ id: "u20", label: "Dưới 20" }, { id: "20-22", label: "20 đến 22" }, { id: "23-25", label: "23 đến 25" }, { id: "o25", label: "Trên 25" }],
+    reveal: "Câu này thì anh Bill muốn tự trả lời trong video, nên mình ghi lại lời đoán của bạn đã nhé.",
+  },
+  {
+    id: "school", question: "Theo bạn thì Bill từng học trường nào?", answer: "fpt", fox: "smug",
+    options: [{ id: "bk", label: "Bách Khoa" }, { id: "fpt", label: "FPT University" }, { id: "uit", label: "UIT" }, { id: "self", label: "Tự học hoàn toàn" }],
+    reveal: "Anh Bill học Kỹ thuật phần mềm ở FPT University, và vào trường bằng học bổng tài năng 30%.",
+  },
+  {
+    id: "job", question: "Bill đã đi làm ở công ty nào chưa?", answer: "yes", fox: "point",
+    options: [{ id: "student", label: "Chưa, vẫn còn đi học" }, { id: "yes", label: "Rồi, làm ở vài công ty" }, { id: "never", label: "Chưa bao giờ, chỉ làm game ở nhà" }],
+    reveal: "Rồi nhé. Anh ấy đã làm ở Gameloft, Golden Sea Studio, FPT IS, CurlyBlue và GEM Corporation.",
+  },
+  {
+    id: "team", question: "Bill The Dev Studio có bao nhiêu người?", answer: "one", fox: "cheer",
+    options: [{ id: "one", label: "Một mình Bill" }, { id: "few", label: "2 đến 5 người" }, { id: "many", label: "Hơn 5 người" }],
+    reveal: "Studio chỉ có một người thôi. Anh Bill tự thiết kế, viết code, vẽ và lo luôn cả server, còn mình là trợ lý AI nên không được tính vào nhân sự.",
+  },
+  {
+    id: "income", question: "Bạn nghĩ Bill kiếm được bao nhiêu từ game?", answer: null, fox: "shock",
+    options: [{ id: "loss", label: "Đang lỗ" }, { id: "pho", label: "Đủ ăn phở" }, { id: "rent", label: "Đủ trả tiền nhà" }, { id: "rich", label: "Giàu rồi mà giấu" }],
+    reveal: "Chuyện tiền thì mình không được phép nói, nhưng mình sẽ đưa kết quả đoán của mọi người cho anh ấy xem.",
+  },
+  {
+    id: "gojo", question: "Câu cuối: Bill có phải là Gojo không?", answer: "fox", fox: "smug",
+    options: [{ id: "yes", label: "Phải" }, { id: "no", label: "Không phải" }, { id: "fox", label: "Bill là cáo mà" }],
+    reveal: "Bill là một con cáo đeo kính đen. Hai người chỉ giống nhau ở chỗ hay che mắt.",
+  },
+];
+
+export type Faq = { id: string; topic: string; q: string; a: string; tier: Tier; pose: Pose; /** lower-case, no accents */ keys: string[]; suggest?: string };
+
+export const FAQ: Faq[] = [
+  { id: "who", topic: "Bản thân", tier: "public", pose: "present", q: "Bill là ai?", keys: ["bill la ai", "gioi thieu ve bill"],
+    a: "Bill tên thật là Trương Ngọc Châu, là kỹ sư Unity ở TP. Hồ Chí Minh và là người duy nhất đứng sau Bill The Dev Studio." },
+  { id: "age", topic: "Bản thân", tier: "bill", pose: "think", q: "Bill bao nhiêu tuổi?", keys: ["bao nhieu tuoi", "may tuoi", "sinh nam", "tuoi cua bill"],
+    a: "Tuổi thì anh Bill chưa cho mình công bố, nên câu này phải để anh ấy tự trả lời." },
+  { id: "school", topic: "Học vấn", tier: "public", pose: "explain", q: "Bill học trường nào?", keys: ["truong nao", "hoc o dau", "bach khoa", "dai hoc nao", "hoc fpt", "hoc nganh gi"],
+    a: "Anh Bill học Kỹ thuật phần mềm ở FPT University chứ không phải Bách Khoa. Anh ấy bắt đầu học từ năm 2022 với học bổng tài năng 30%." },
+  { id: "degree", topic: "Học vấn", tier: "story", pose: "think", q: "Bill có bằng đại học không?", keys: ["bang dai hoc", "tot nghiep", "nghi hoc", "bo hoc", "ra truong"],
+    a: "Chuyện học của anh Bill có một đoạn khá dài, và mình nghĩ để chính anh ấy kể thì sẽ hay hơn.", suggest: "Việc học đại học đã ảnh hưởng thế nào đến con đường làm game của anh?" },
+  { id: "job", topic: "Công việc", tier: "public", pose: "explain", q: "Bill đã làm ở những đâu?", keys: ["lam o dau", "lam nghe gi", "di lam chua", "cong ty nao", "gameloft", "kinh nghiem"],
+    a: "Anh Bill đã làm ở Gameloft, Golden Sea Studio, FPT IS, CurlyBlue rồi GEM Corporation. Trong đó có game thiếu nhi, game VR và cả hệ thống dữ liệu." },
+  { id: "start", topic: "Game dev", tier: "story", pose: "think", q: "Bill bắt đầu làm game từ khi nào?", keys: ["bat dau lam game", "lam game tu khi nao", "lam game lau chua", "lam game bao lau"],
+    a: "Anh Bill làm game được hơn 5 năm rồi. Còn vì sao anh ấy chọn nghề này thì bạn nên hỏi thẳng anh ấy.", suggest: "Điều gì khiến anh quyết định theo nghề làm game?" },
+  { id: "team", topic: "Studio", tier: "public", pose: "present", q: "Studio có bao nhiêu người?", keys: ["bao nhieu nguoi", "may nguoi", "lam mot minh", "team co", "nhan vien"],
+    a: "Studio chỉ có một mình anh Bill thôi, còn mình là trợ lý AI do anh ấy làm ra." },
+  { id: "real", topic: "Sản phẩm", tier: "public", pose: "wave", q: "Game trên kênh có chơi được thật không?", keys: ["choi duoc that", "game that khong", "game tren kenh", "choi game o dau", "hold my pho"],
+    a: "Chơi được thật nhé. Hold My Pho chạy ngay trên trình duyệt ở play.billthedevstudio.com, còn các game khác thì có trang riêng trên website này." },
+  { id: "engine", topic: "Công nghệ", tier: "public", pose: "explain", q: "Bill dùng Unity hay Godot?", keys: ["unity", "godot", "engine", "dung phan mem gi"],
+    a: "Anh Bill dùng cả hai. Unity là nghề chính của anh ấy, còn Hold My Pho thì được làm bằng Godot." },
+  { id: "animation", topic: "Animation", tier: "bill", pose: "think", q: "Bill làm hoạt hình bằng cách nào?", keys: ["hoat hinh", "animation", "lam phim", "dung video", "lam video"],
+    a: "Cách làm hoạt hình thì mình để anh Bill tự kể, vì đó là chuyện hậu trường của anh ấy.", suggest: "Một tập hoạt hình trên kênh được làm qua những bước nào?" },
+  { id: "lucy", topic: "AI", tier: "public", pose: "wave", q: "Lucy là ai?", keys: ["lucy la ai", "ban la ai", "ban la ai vay", "lucy la gi", "lucy co that"],
+    a: "Mình là Lucy, trợ lý AI do anh Bill tự làm. Bản đang nói chuyện với bạn chỉ biết những gì anh ấy đã cho phép công khai." },
+  { id: "ai", topic: "AI", tier: "story", pose: "explain", q: "Bill có dùng AI không?", keys: ["dung ai khong", "co dung ai", "xai ai", "ai lam het", "dung ai a"],
+    a: "Có chứ, mình là bằng chứng đây. Còn AI giúp được anh ấy tới đâu thì bạn nên nghe anh ấy nói.", suggest: "Nếu không có AI thì anh có giữ được tốc độ làm game như bây giờ không?" },
+  { id: "fox", topic: "Nhân vật", tier: "bill", pose: "think", q: "Tại sao Bill lại là cáo?", keys: ["tai sao la cao", "sao bill la cao", "sao lai la cao", "con cao"],
+    a: "Mình cũng từng thắc mắc như vậy. Câu này chắc phải để anh Bill trả lời." },
+  { id: "lilia", topic: "Nhân vật", tier: "bill", pose: "think", q: "Lilia là ai?", keys: ["lilia", "nguoi yeu", "ban gai", "vo bill"],
+    a: "Lilia là nhân vật trong phim của kênh. Bạn muốn biết thêm thì để mình chuyển câu hỏi cho anh Bill." },
+  { id: "income", topic: "Thu nhập", tier: "bill", pose: "neutral", q: "Bill kiếm được bao nhiêu tiền?", keys: ["bao nhieu tien", "thu nhap", "luong", "kiem duoc", "giau khong", "doanh thu"],
+    a: "Tiền bạc thì mình không được nói. Bạn gửi câu này đi, anh Bill sẽ quyết định có trả lời trong video hay không.", suggest: "Thu nhập từ game indie hiện tại đã đủ để anh sống chưa?" },
+  { id: "private", topic: "", tier: "private", pose: "neutral", q: "", keys: ["dia chi", "nha o dau", "so dien thoai", "mat khau", "sdt", "tai khoan ngan hang", "facebook ca nhan"],
+    a: "Thông tin này là chuyện riêng của anh Bill nên mình không chia sẻ được. Bạn hỏi mình chuyện khác nhé." },
+];
+
+export const QUESTION_TOPICS = ["Bản thân", "Học vấn", "Công việc", "Game dev", "Studio", "Thu nhập", "AI", "Nhân vật", "Khác"];
+
+export const DONATE_TIERS = [
+  { amount: 10000, label: "Thêm hành" },
+  { amount: 25000, label: "Thêm thịt bò" },
+  { amount: 50000, label: "Một tô phở" },
+  { amount: 100000, label: "Đổ xăng cho chú Tư" },
+  { amount: 500000, label: "Trả tiền công cho chú Tư" },
+];
+
+export const ASK = {
+  metaTitle: "Hỏi Bill bất cứ điều gì",
+  metaDescription: "Đoán thử Bill là người thế nào, trò chuyện với Lucy và gửi câu hỏi cho video Q&A của Bill The Dev.",
+  title: "Hỏi Bill bất cứ điều gì",
+  hello: [
+    "Xin chào, mình là Lucy, trợ lý của Bill.",
+    "Hiện tại anh Bill đang bận làm một tựa game mà mình cũng không hiểu tại sao anh ấy lại quyết định làm nó.",
+    "Trong lúc chờ thì bạn muốn biết gì về anh ấy nào?",
+  ],
+  start: "Đoán thử về Bill", skipToChat: "Hỏi Lucy luôn", skipToSend: "Gửi câu hỏi cho Bill",
+  guess: {
+    title: "Bạn nghĩ Bill là người thế nào?", right: "Bạn đoán đúng rồi.", wrong: "Chưa đúng rồi.", kept: "Đáp án để dành cho video.",
+    same: "{p}% trong {n} người cũng đoán giống bạn.", first: "Bạn là một trong những người đoán đầu tiên, nên chưa có gì để so sánh.",
+    offline: "Mình chưa lấy được số liệu của mọi người.", next: "Câu tiếp theo", done: "Xong rồi, qua hỏi Lucy", progress: "Câu {i} trên {n}", skip: "Bỏ qua phần đoán",
+  },
+  chat: {
+    title: "Trò chuyện với Lucy", lead: "Bạn chọn một câu có sẵn hoặc tự gõ câu của mình.", placeholder: "Bạn muốn hỏi gì về Bill?", send: "Hỏi",
+    pass: "Gửi câu này cho Bill", thinking: "Lucy đang nghĩ", error: "Mình đang không trả lời được. Bạn gửi thẳng câu này cho anh Bill nhé.", busy: "Bạn hỏi nhanh quá, chờ mình một chút nhé.", ai: "Lucy là AI nên có thể trả lời sai.",
+  },
+  form: {
+    title: "Gửi câu hỏi cho Bill", lead: "Anh Bill sẽ chọn câu hỏi cho video Q&A theo nội dung, có donate hay không cũng như nhau.",
+    question: "Câu hỏi của bạn", topic: "Chủ đề", name: "Tên hoặc nickname", anonymous: "Gửi ẩn danh", onVideo: "Mình đồng ý cho câu hỏi và tên hiện trong video",
+    suggest: "Lucy gợi ý một cách hỏi khác", use: "Dùng câu này", keep: "Giữ câu của mình", similar: "Có {n} người đã hỏi câu gần giống vậy. Bạn vẫn gửi được, mình sẽ gom chung lại.",
+    send: "Gửi câu hỏi", sending: "Đang gửi", failed: "Chưa gửi được. Câu hỏi của bạn vẫn còn ở đây, bạn thử lại giúp mình nhé.", limited: "Hôm nay bạn gửi nhiều câu rồi, mai quay lại nhé.", short: "Câu hỏi hơi ngắn, bạn viết thêm một chút nhé.",
+    note: "Mình chỉ lưu câu hỏi, chủ đề và tên bạn ghi ở đây. Bạn đừng gửi thông tin riêng tư nhé.", sentTitle: "Đã gửi cho anh Bill", sent: "Cảm ơn bạn. Mã câu hỏi của bạn là", another: "Gửi thêm câu nữa",
+  },
+  donate: {
+    title: "Mua cho Bill một tô phở", text: "Nếu bạn thích những trò linh tinh mà Bill đang làm thì có thể góp thêm kinh phí để anh ấy làm tiếp. Không donate thì câu hỏi vẫn được đọc như thường.",
+    free: "Tùy tâm", memo: "Nội dung chuyển khoản", scan: "Quét mã bằng app ngân hàng",
+  },
+};
