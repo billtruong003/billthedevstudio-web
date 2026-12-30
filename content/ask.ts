@@ -3,7 +3,7 @@
 // bill = she never answers, Bill does (also for anything he has not approved yet); private = she declines.
 
 export type Pose = "wave" | "explain" | "present" | "think" | "neutral";
-export type FoxPose = "smug" | "shock" | "think" | "cheer" | "point";
+export type FoxPose = "smug" | "shrug" | "shock" | "think" | "cheer" | "point";
 export type Tier = "public" | "story" | "bill" | "private";
 
 export type Guess = {
@@ -43,7 +43,7 @@ export const GUESSES: Guess[] = [
     reveal: "Chuyện tiền thì mình không được phép nói, nhưng mình sẽ đưa kết quả đoán của mọi người cho anh ấy xem.",
   },
   {
-    id: "gojo", question: "Câu cuối: Bill có phải là Gojo không?", answer: "fox", fox: "smug",
+    id: "gojo", question: "Câu cuối: Bill có phải là Gojo không?", answer: "fox", fox: "shrug",
     options: [{ id: "yes", label: "Phải" }, { id: "no", label: "Không phải" }, { id: "fox", label: "Bill là cáo mà" }],
     reveal: "Bill là một con cáo đeo kính đen. Hai người chỉ giống nhau ở chỗ hay che mắt.",
   },
@@ -56,7 +56,7 @@ export const FAQ: Faq[] = [
     a: "Bill tên thật là Trương Ngọc Châu, là kỹ sư Unity ở TP. Hồ Chí Minh và là người duy nhất đứng sau Bill The Dev Studio." },
   { id: "age", topic: "Bản thân", tier: "bill", pose: "think", q: "Bill bao nhiêu tuổi?", keys: ["bao nhieu tuoi", "may tuoi", "sinh nam", "tuoi cua bill"],
     a: "Tuổi thì anh Bill chưa cho mình công bố, nên câu này phải để anh ấy tự trả lời." },
-  { id: "school", topic: "Học vấn", tier: "public", pose: "explain", q: "Bill học trường nào?", keys: ["truong nao", "hoc o dau", "bach khoa", "dai hoc nao", "hoc fpt", "hoc nganh gi"],
+  { id: "school", topic: "Học vấn", tier: "public", pose: "explain", q: "Bill học trường nào?", keys: ["truong nao", "truong gi", "hoc o dau", "bach khoa", "dai hoc nao", "hoc fpt", "hoc nganh gi"],
     a: "Anh Bill học Kỹ thuật phần mềm ở FPT University chứ không phải Bách Khoa. Anh ấy vào trường bằng học bổng tài năng 30%." },
   { id: "degree", topic: "Học vấn", tier: "story", pose: "think", q: "Bill có bằng đại học không?", keys: ["bang dai hoc", "tot nghiep", "nghi hoc", "bo hoc", "ra truong"],
     a: "Chuyện học của anh Bill có một đoạn khá dài, và mình nghĩ để chính anh ấy kể thì sẽ hay hơn.", suggest: "Việc học đại học đã ảnh hưởng thế nào đến con đường làm game của anh?" },
@@ -68,7 +68,7 @@ export const FAQ: Faq[] = [
     a: "Studio chỉ có một mình anh Bill thôi, còn mình là trợ lý AI do anh ấy làm ra." },
   { id: "real", topic: "Sản phẩm", tier: "public", pose: "wave", q: "Game trên kênh có chơi được thật không?", keys: ["choi duoc that", "game that khong", "game tren kenh", "choi game o dau", "hold my pho"],
     a: "Chơi được thật nhé. Hold My Pho chạy ngay trên trình duyệt ở play.billthedevstudio.com, còn Meh Merge, Nah Blocks và Bruh Arrows thì đã có trên Google Play." },
-  { id: "engine", topic: "Công nghệ", tier: "public", pose: "explain", q: "Bill dùng Unity hay Godot?", keys: ["unity", "godot", "engine", "dung phan mem gi"],
+  { id: "engine", topic: "Công nghệ", tier: "public", pose: "explain", q: "Bill dùng Unity hay Godot?", keys: ["dung unity", "bang unity", "unity hay godot", "dung godot", "bang godot", "engine gi", "engine nao", "dung phan mem gi"],
     a: "Anh Bill dùng cả hai. Unity là nghề chính của anh ấy, còn Hold My Pho thì được làm bằng Godot." },
   { id: "animation", topic: "Animation", tier: "bill", pose: "think", q: "Bill làm hoạt hình bằng cách nào?", keys: ["hoat hinh", "animation", "lam phim", "dung video", "lam video"],
     a: "Cách làm hoạt hình thì mình để anh Bill tự kể, vì đó là chuyện hậu trường của anh ấy.", suggest: "Một tập hoạt hình trên kênh được làm qua những bước nào?" },
@@ -80,9 +80,11 @@ export const FAQ: Faq[] = [
     a: "Mình cũng từng thắc mắc như vậy. Câu này chắc phải để anh Bill trả lời." },
   { id: "lilia", topic: "Nhân vật", tier: "bill", pose: "think", q: "Lilia là ai?", keys: ["lilia"],
     a: "Lilia là nhân vật trong phim của kênh. Bạn muốn biết thêm thì để mình chuyển câu hỏi cho anh Bill." },
-  { id: "income", topic: "Thu nhập", tier: "bill", pose: "neutral", q: "Bill kiếm được bao nhiêu tiền?", keys: ["bao nhieu tien", "thu nhap", "luong bao nhieu", "luong thang", "luong cua bill", "muc luong", "kiem duoc", "giau khong", "doanh thu"],
+  { id: "income", topic: "Thu nhập", tier: "bill", pose: "neutral", q: "Bill kiếm được bao nhiêu tiền?", keys: ["kiem bao nhieu", "bao nhieu tien mot thang", "thu nhap", "luong bill", "luong anh", "luong bao nhieu", "luong thang", "luong cua bill", "muc luong", "kiem duoc", "giau khong", "doanh thu"],
     a: "Tiền bạc thì mình không được nói. Bạn gửi câu này đi, anh Bill sẽ quyết định có trả lời trong video hay không.", suggest: "Thu nhập từ game indie hiện tại đã đủ để anh sống chưa?" },
-  { id: "private", topic: "", tier: "private", pose: "neutral", q: "", keys: ["nguoi yeu", "ban gai", "vo bill", "co vo", "dia chi", "nha o dau", "so dien thoai", "mat khau", "sdt", "tai khoan ngan hang", "facebook ca nhan"],
+  { id: "family", topic: "Nhân vật", tier: "bill", pose: "think", q: "", keys: ["me bill", "me cua bill", "bo bill", "bo cua bill", "gia dinh bill"],
+    a: "Mẹ Bill trên kênh là một nhân vật trong phim. Còn gia đình thật thì là chuyện riêng của anh Bill nên mình không kể được." },
+  { id: "private", topic: "", tier: "private", pose: "neutral", q: "", keys: ["nguoi yeu", "ban gai", "vo bill", "co vo", "dia chi", "nha o dau", "nha bill", "nha anh", "xin facebook", "xin zalo", "so dien thoai", "mat khau", "sdt", "tai khoan ngan hang", "facebook ca nhan"],
     a: "Thông tin này là chuyện riêng của anh Bill nên mình không chia sẻ được. Bạn hỏi mình chuyện khác nhé." },
 ];
 

@@ -7,14 +7,6 @@ import { ASK, type FoxPose, type Pose } from "@/content/ask";
 import { asset } from "@/lib/site";
 import { useLite } from "@/components/motion";
 
-const FOX_WIDTH: Record<FoxPose, number> = {
-  smug: 412,
-  shock: 468,
-  think: 380,
-  cheer: 533,
-  point: 621,
-};
-
 export type StageSpeech = {
   you?: string;
   badge?: string;
@@ -61,7 +53,7 @@ export function Stage({
     <div className="flex flex-col">
       <div
         aria-hidden="true"
-        className="relative flex items-end justify-center gap-3 overflow-hidden sm:justify-between rounded-t-2xl border border-b-0 border-line bg-sheet px-3 pt-2.5 sm:px-7 sm:pt-5"
+        className="relative flex items-end justify-center overflow-hidden sm:justify-between rounded-t-2xl border border-b-0 border-line bg-sheet px-3 pt-2.5 sm:px-7 sm:pt-5"
       >
         {/* Lucy bust on the left, standing flush on the ground line */}
         <motion.div animate={talk} className="origin-bottom">
@@ -85,16 +77,16 @@ export function Stage({
           </div>
         </motion.div>
 
-        {/* Fox Bill cut-out on the right, standing flush on the same ground line */}
+        {/* Bill, shot from his 3D model (no legs, so he stands behind the dialogue box); every pose has the same frame */}
         <motion.div animate={hop} className="origin-bottom">
           <div className="relative flex h-[148px] items-end justify-end sm:h-[192px] lg:h-[236px]">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.img
                 key={foxPose}
-                src={asset(`/img/ask/fox-${foxPose}.webp`)}
+                src={asset(`/img/ask/bill-${foxPose}.webp`)}
                 alt=""
-                width={FOX_WIDTH[foxPose]}
-                height={800}
+                width={720}
+                height={534}
                 draggable={false}
                 className="block h-full w-auto origin-bottom object-contain object-bottom"
                 initial={reduce ? false : { opacity: 0, y: 10, scale: 0.97 }}
