@@ -107,10 +107,9 @@ export function QuestionForm({ onStatusChange }: { onStatusChange: (status: Form
             >
               {ASK.form.sentTitle}
             </h2>
-            <p className="m-0 text-[15px] text-soft">{ASK.form.sent}</p>
-            <p className="m-0 mt-1 text-[28px] font-black tracking-[0.08em] text-amber sm:text-[32px]">
-              {sentCode}
-            </p>
+            {ASK.form.sent.map((p) => (
+              <p key={p} className="m-0 mt-1 text-[16px] leading-relaxed text-soft sm:text-[17px]">{p}</p>
+            ))}
           </div>
         </Reply>
         <Donate code={sentCode} />
