@@ -81,6 +81,9 @@ export function askVoice(text: string): string {
     .replace(word("sếp"), "anh ấy").replace(word("Sếp"), "Anh ấy")
     .replace(word("anh/chị"), "bạn").replace(word("Anh/chị"), "Bạn")
     .replace(/(?<!\p{L})(?<!(?:trẻ|anh|chị|đàn|các) )em(?!\p{L})/gu, "mình").replace(word("Em"), "Mình")
+    // she calls a client "anh"; a viewer is "bạn", while "anh Bill" and "anh ấy" stay
+    .replace(/(?<!\p{L})Anh(?= )(?! (?:Bill|ấy|em|chị)(?!\p{L}))/gu, "Bạn")
+    .replace(/(?<!\p{L})anh(?= (?:có thể|muốn|cần|thử|hỏi|chơi|tải|xem|vào|gửi|bấm|thả|sẽ thấy)(?!\p{L}))/gu, "bạn")
     .replace(/\s+ạ(?=[.,!?…]|$)/gu, "")
     .trim();
 }
