@@ -275,6 +275,14 @@ export function AskPage() {
     }
   }
 
+  // an answer tapped from far down the page would land above the screen
+  const stageRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || el.getBoundingClientRect().top >= 72) return;
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 84 });
+  }, [speech.speechKey]);
+
   return (
     <Container className="flex flex-col gap-2.5 pb-12 pt-2.5 sm:gap-6 sm:pb-20 sm:pt-8">
       <div className="flex items-center justify-between gap-3">
@@ -293,7 +301,7 @@ export function AskPage() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-8">
-        <div className="lg:sticky lg:top-24">
+        <div ref={stageRef} className="lg:sticky lg:top-24">
           <Stage lucyPose={lucyPose} foxPose={foxPose} hopSeq={hopSeq} speech={speech} />
         </div>
 

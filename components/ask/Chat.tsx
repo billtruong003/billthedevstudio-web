@@ -57,7 +57,6 @@ export function Chat({
         <h2 id="ask-chat-heading" className="m-0 text-[18px] font-black leading-tight text-white sm:text-[22px]">
           {ASK.chat.title}
         </h2>
-        <p className="m-0 text-[14px] leading-snug text-muted sm:text-[15px]">{ASK.chat.lead}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="flex items-center gap-2">

@@ -61,12 +61,12 @@ export function Stage({
     <div className="flex flex-col">
       <div
         aria-hidden="true"
-        className="relative flex items-end justify-between overflow-hidden rounded-t-2xl border border-b-0 border-line bg-sheet px-3 pt-2.5 sm:px-7 sm:pt-5"
+        className="relative flex items-end justify-center gap-3 overflow-hidden sm:justify-between rounded-t-2xl border border-b-0 border-line bg-sheet px-3 pt-2.5 sm:px-7 sm:pt-5"
       >
         {/* Lucy bust on the left, standing flush on the ground line */}
         <motion.div animate={talk} className="origin-bottom">
           <div className={speech.thinking ? "lucy-think" : "lucy-idle"}>
-            <div className="lucy-breathe-soft relative h-[92px] w-[92px] origin-bottom sm:h-[168px] sm:w-[168px] lg:h-[208px] lg:w-[208px]">
+            <div className="lucy-breathe-soft relative h-[132px] w-[132px] origin-bottom sm:h-[168px] sm:w-[168px] lg:h-[208px] lg:w-[208px]">
               <AnimatePresence initial={false}>
                 <motion.img
                   key={lucyPose}
@@ -87,7 +87,7 @@ export function Stage({
 
         {/* Fox Bill cut-out on the right, standing flush on the same ground line */}
         <motion.div animate={hop} className="origin-bottom">
-          <div className="relative flex h-[104px] items-end justify-end sm:h-[192px] lg:h-[236px]">
+          <div className="relative flex h-[148px] items-end justify-end sm:h-[192px] lg:h-[236px]">
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.img
                 key={foxPose}

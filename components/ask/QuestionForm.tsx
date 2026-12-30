@@ -189,7 +189,6 @@ export function QuestionForm({
         <h2 id="ask-form-heading" className="m-0 text-[18px] font-black leading-tight text-white sm:text-[22px]">
           {ASK.form.title}
         </h2>
-        <p className="m-0 text-[14px] leading-relaxed text-muted sm:text-[15px]">{ASK.form.lead}</p>
       </div>
 
       {showSuggest && suggest && (

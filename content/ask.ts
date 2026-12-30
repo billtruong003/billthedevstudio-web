@@ -78,11 +78,11 @@ export const FAQ: Faq[] = [
     a: "Có chứ, mình là bằng chứng đây. Còn AI giúp được anh ấy tới đâu thì bạn nên nghe anh ấy nói.", suggest: "Nếu không có AI thì anh có giữ được tốc độ làm game như bây giờ không?" },
   { id: "fox", topic: "Nhân vật", tier: "bill", pose: "think", q: "Tại sao Bill lại là cáo?", keys: ["tai sao la cao", "sao bill la cao", "sao lai la cao", "con cao"],
     a: "Mình cũng từng thắc mắc như vậy. Câu này chắc phải để anh Bill trả lời." },
-  { id: "lilia", topic: "Nhân vật", tier: "bill", pose: "think", q: "Lilia là ai?", keys: ["lilia", "nguoi yeu", "ban gai", "vo bill"],
+  { id: "lilia", topic: "Nhân vật", tier: "bill", pose: "think", q: "Lilia là ai?", keys: ["lilia"],
     a: "Lilia là nhân vật trong phim của kênh. Bạn muốn biết thêm thì để mình chuyển câu hỏi cho anh Bill." },
   { id: "income", topic: "Thu nhập", tier: "bill", pose: "neutral", q: "Bill kiếm được bao nhiêu tiền?", keys: ["bao nhieu tien", "thu nhap", "luong bao nhieu", "luong thang", "luong cua bill", "muc luong", "kiem duoc", "giau khong", "doanh thu"],
     a: "Tiền bạc thì mình không được nói. Bạn gửi câu này đi, anh Bill sẽ quyết định có trả lời trong video hay không.", suggest: "Thu nhập từ game indie hiện tại đã đủ để anh sống chưa?" },
-  { id: "private", topic: "", tier: "private", pose: "neutral", q: "", keys: ["dia chi", "nha o dau", "so dien thoai", "mat khau", "sdt", "tai khoan ngan hang", "facebook ca nhan"],
+  { id: "private", topic: "", tier: "private", pose: "neutral", q: "", keys: ["nguoi yeu", "ban gai", "vo bill", "co vo", "dia chi", "nha o dau", "so dien thoai", "mat khau", "sdt", "tai khoan ngan hang", "facebook ca nhan"],
     a: "Thông tin này là chuyện riêng của anh Bill nên mình không chia sẻ được. Bạn hỏi mình chuyện khác nhé." },
 ];
 

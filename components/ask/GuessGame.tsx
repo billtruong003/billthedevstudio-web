@@ -56,11 +56,8 @@ export function GuessGame({
         <span className="text-[13px] font-bold text-label sm:text-[14px]">{progress}</span>
       </div>
 
-      <p className="m-0 text-[16px] font-extrabold leading-snug text-white sm:text-[19px]">
-        {guess.question}
-      </p>
-
-      <div className={clsx("grid gap-2", guess.options.length === 4 ? "grid-cols-2" : "grid-cols-1")}>
+      {/* Lucy asks the question on the stage; here it only names the group of answers */}
+      <div role="group" aria-label={guess.question} className={clsx("grid gap-2", guess.options.length === 4 ? "grid-cols-2" : "grid-cols-1")}>
         {guess.options.map((opt) => {
           const picked = turn?.optionId === opt.id;
           const isAnswer = revealed && guess.answer === opt.id;
