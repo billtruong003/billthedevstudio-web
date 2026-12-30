@@ -1,33 +1,40 @@
 import Link from "next/link";
 import { COPY } from "@/content/copy";
-import { GAMES, platformName } from "@/content/games";
+import { GAMES, featured, gameName, playable, platformName } from "@/content/games";
 import { COLLAB, CONTACTS, FOUNDER_PHOTO, SOCIAL } from "@/content/studio";
 import { FollowRow } from "../Social";
 import { asset, href, SITE, webp, type Locale } from "@/lib/site";
 import { Fox } from "../Fox";
 import { CountUp, HeroHand, HeroTitle, ScrollCue } from "../motion";
-import { Button, Container, PlayBadge, T, TextLink } from "../ui";
+import { Button, Container, PlayButton, T, TextLink } from "../ui";
 import { GameLink } from "./GameCard";
 
 const game = (slug: string) => GAMES.find((g) => g.slug === slug)!;
 /** For a `data-reveal` element: its place in a row of siblings that rise in one after another. */
 const nth = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
-/** One full screen under the sticky header: headline left, a hand of the six games' title art right in an amber spotlight. */
-export function Hero({ locale }: { locale: Locale }) {
-  const t = COPY[locale];
-  // all six games on their title art, not gameplay; the newest, Holo Bastion, is the lit card in the middle of the hand
-  const cards: [string, string][] = [
-    ["/img/games/nah-blocks/poster.jpg", "hero-card hero-card--ll"],
-    ["/img/games/meh-merge/poster.jpg", "hero-card hero-card--l"],
-    ["/img/games/holo-bastion/poster.jpg", "hero-card hero-card--c"],
-    [game("duck-drip").media[0], "hero-card hero-card--c2"],
-    ["/img/games/bruh-arrows/poster.jpg", "hero-card hero-card--r"],
-    [game("slam-cards").media[0], "hero-card hero-card--rr"],
-  ];
-  const live = GAMES.filter((g) => g.storeLive);
+export function Cards({ locale }: { locale: Locale }) {
+  const deck = [...featured, ...playable.filter((g) => !g.featured), ...GAMES.filter((g) => g.status === "soon")];
+  const cards = [5, 2, 0, 1, 3, 4].map((i) => deck[i]);
   return (
-    <section className="relative isolate overflow-hidden">
+    <HeroHand className="hero-cards relative aspect-[5/4] w-full max-w-[1040px]">
+      <div className="hero-glow" />
+      {cards.map((g, i) => (
+        <GameLink key={g.slug} slug={g.slug} locale={locale} title={gameName(g, locale)} className={`hero-card hero-card--${["ll", "l", "c", "c2", "r", "rr"][i]}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={asset(webp(g.poster ?? g.media[0], true))} alt={gameName(g, locale)} width={360} height={640} draggable={false} />
+        </GameLink>
+      ))}
+    </HeroHand>
+  );
+}
+
+export function Hero() {
+  const locale = "en";
+  const t = COPY.en;
+  const live = playable.filter((g) => g.playPackage);
+  return (
+    <section aria-label={t.hero.kicker} className="relative isolate overflow-hidden">
       {/* wider than the rest of the page, so on a big screen the first view is filled edge to edge */}
       <div className="mx-auto flex min-h-[calc(100svh-73px)] w-full max-w-[2240px] flex-wrap items-center gap-x-[clamp(40px,5vw,112px)] gap-y-10 px-4 py-[clamp(40px,6vw,88px)] sm:px-8 lg:px-10 2xl:px-20">
         <div className="hero-copy flex min-w-0 flex-[1.3_1_440px] flex-col items-start gap-[22px]">
@@ -42,19 +49,11 @@ export function Hero({ locale }: { locale: Locale }) {
           <FollowRow label={t.hero.follow} className="hero-fade -ml-1 -mt-1 [--delay:1.2s]" />
         </div>
         <div className="flex min-w-0 flex-[1_1_360px] flex-col items-center gap-8">
-          <HeroHand className="hero-cards relative aspect-[5/4] w-full max-w-[1040px]">
-            <div className="hero-glow" />
-            {cards.map(([src, cls]) => (
-              <span key={src} className={cls}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={asset(webp(src, true))} alt="" width={360} height={640} draggable={false} />
-              </span>
-            ))}
-          </HeroHand>
+          <Cards locale={locale} />
           <p className="hero-fade m-0 text-center text-[14px] font-extrabold uppercase tracking-[.06em] text-muted [--delay:1.3s]">
             {t.hero.onPlay}
             {live.map((g) => (
-              <span key={g.slug}> · <GameLink slug={g.slug} locale={locale} className="whitespace-nowrap text-text no-underline hover:text-amber">{g.name}</GameLink></span>
+              <span key={g.slug}> · <GameLink slug={g.slug} locale={locale} className="inline-flex min-h-11 items-center whitespace-nowrap text-text no-underline hover:text-amber">{g.name}</GameLink></span>
             ))}
           </p>
         </div>
@@ -64,13 +63,13 @@ export function Hero({ locale }: { locale: Locale }) {
   );
 }
 
-/** One game on Google Play leads; the others are a list, not a grid of equal cards, with a dropped game last. */
-export function Games({ locale }: { locale: Locale }) {
-  const t = COPY[locale];
-  const lead = game("meh-merge");
-  const others = GAMES.filter((g) => g !== lead).sort((a, b) => Number(!!a.dropped) - Number(!!b.dropped));
+export function Games() {
+  const locale = "en";
+  const t = COPY.en;
+  const lead = featured[0];
+  const others = GAMES.filter((g) => g !== lead && g.status !== "dropped");
   return (
-    <section id="games" className="scroll-mt-20">
+    <section id="games" aria-label={t.games.title} className="scroll-mt-20">
       <Container className="flex flex-col gap-9 pb-[clamp(48px,6vw,96px)] pt-[clamp(40px,5vw,72px)]">
         <div data-reveal className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
           <h2 className={T.h2}>{t.games.heading[0]}<br />{t.games.heading[1]}</h2>
@@ -80,46 +79,46 @@ export function Games({ locale }: { locale: Locale }) {
           <article data-reveal style={nth(1)} className="flex min-w-0 flex-[1.5_1_520px] flex-col gap-[18px]">
             <GameLink slug={lead.slug} locale={locale} data-tilt className="block overflow-hidden rounded-2xl bg-[#F6EEDB]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(webp(lead.keyArt))} width={1024} height={500} loading="lazy" alt={`${lead.name} key art`} style={{ objectPosition: lead.keyArtPos }} className="aspect-[1024/500] w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+              <img src={asset(webp(lead.keyArt))} width={1024} height={500} loading="lazy" alt={`${lead.name} key art`} className="aspect-[1024/500] w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
             </GameLink>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5">
-                <span className="text-[14px] font-bold" style={{ color: lead.label }}>{lead.status[locale]}</span>
+            <div className="flex flex-col items-start gap-4">
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <span className="text-[14px] font-bold" style={{ color: lead.label }}>{platformName(lead)}</span>
                 <h3 className="m-0 text-[clamp(34px,3.6vw,46px)] font-black leading-none">
                   <GameLink slug={lead.slug} locale={locale} className="text-white no-underline hover:text-white">{lead.name}</GameLink>
                 </h3>
-                <p className={`${T.body} max-w-[46ch]`}>{lead.short[locale]}</p>
+                <p className={`${T.body} max-w-[46ch]`}>{lead.hook[locale]}</p>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <PlayBadge pkg={lead.playPackage!} live={lead.storeLive} name={lead.name} height={52} />
+                <PlayButton game={lead} locale={locale} />
                 <GameLink slug={lead.slug} locale={locale} className="font-bold text-white underline decoration-amber/60 underline-offset-4">{t.games.details}</GameLink>
               </div>
             </div>
+            <a href={COLLAB.href} title={t.games.collabCta} className="mt-2 flex items-center gap-4 rounded-xl bg-card p-3 text-white no-underline hover:bg-raise hover:text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={asset(webp(COLLAB.image))} width={96} height={56} loading="lazy" alt={COLLAB.name} className="h-14 w-24 flex-none rounded-lg object-cover" />
+              <span className="flex min-w-0 flex-col"><b className="text-[17px]">{COLLAB.name} <span className="font-normal text-muted">· {t.games.collabBy}</span></b>
+                <span className="text-[15px] leading-snug text-muted">{t.games.collabText}</span></span>
+            </a>
           </article>
           <div className="flex min-w-0 flex-[1_1_360px] flex-col">
             {others.map((g, i) => (
-              <GameLink key={g.slug} slug={g.slug} locale={locale} data-reveal style={nth(i + 2)} className="group relative flex items-center gap-[18px] border-t border-line py-[18px] text-white no-underline">
+              <GameLink key={g.slug} slug={g.slug} locale={locale} data-reveal style={nth(i % 3)} className="group relative flex items-center gap-3 border-t border-line py-2.5 text-white no-underline">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={asset(webp(g.icon))} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] flex-none rounded-[18px] transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105" />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <b className="text-[28px] font-black leading-[1.05] group-hover:text-amber">{g.name}</b>
-                  <span className="text-[15px] text-muted">{g.genre[locale]} · {platformName(g)}</span>
-                  <span className="text-[15px] text-soft">{g.tagline[locale]}</span>
+                <img src={asset(webp(g.icon))} alt="" width={72} height={72} loading="lazy" className="h-14 w-14 flex-none rounded-xl transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105" />
+                <span className="flex min-w-0 flex-1 flex-col leading-snug">
+                  <b className="text-[21px] font-black leading-[1.1] group-hover:text-amber">{g.name}</b>
+                  <span className="text-[15px] text-muted">{platformName(g)}</span>
+                  <span className="text-[15px] text-soft">{g.tagline}</span>
                 </span>
                 <span aria-hidden="true" className={`row-peek max-md:hidden${g.wide ? " row-peek--wide" : ""}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {g.media.slice(0, 3).map((m) => <img key={m} src={asset(webp(m, true))} alt="" loading="lazy" />)}
                 </span>
-                <span className="row-status flex-none text-[14px] font-bold text-label">{g.dropped ? t.games.dropped : g.soon ? t.games.soon : g.storeLive ? t.games.live : t.games.testing}</span>
+                <span className="row-status hidden flex-none sm:inline text-[14px] font-bold text-label">{t.games[g.status]}</span>
               </GameLink>
             ))}
-            <p data-reveal style={nth(others.length + 2)} className="m-0 border-t border-line pt-[18px] text-[15px] leading-normal text-muted">{t.games.workbench}</p>
-            <a href={COLLAB.href} data-reveal style={nth(others.length + 3)} className="mt-5 flex items-center gap-4 rounded-xl bg-card p-3 text-white no-underline hover:bg-raise hover:text-white">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(webp(COLLAB.image))} width={96} height={56} loading="lazy" alt={COLLAB.name} className="h-14 w-24 flex-none rounded-lg object-cover" />
-              <span className="flex min-w-0 flex-col"><b className="text-[17px]">{COLLAB.name} <span className="font-normal text-muted">· {t.games.collabBy}</span></b>
-                <span className="text-[14px] leading-snug text-muted">{t.games.collabText}</span></span>
-            </a>
+            <TextLink href={asset(href(locale, "/games/"))} className="inline-flex min-h-11 items-center self-start">All games</TextLink>
           </div>
         </div>
       </Container>
@@ -131,14 +130,13 @@ export function Games({ locale }: { locale: Locale }) {
 export function Stats({ locale }: { locale: Locale }) {
   const stats = COPY[locale].stats;
   return (
-    <section aria-label="In numbers">
+    <section aria-label={locale === "vi" ? "Một vài con số" : "In numbers"}>
       <Container>
-        {/* four equal columns, number over label, all on one top line; 2 × 2 on phones */}
-        <dl className="m-0 grid grid-cols-2 gap-y-8 border-y border-line py-[30px] md:grid-cols-4">
-          {[0, 2, 1, 3].map((i, n) => (
-            <div key={stats[i][1]} data-reveal style={nth(n)} className={`flex flex-col gap-2.5 pr-4 ${n % 2 ? "pl-5 border-l border-line md:pl-6" : n ? "md:pl-6 md:border-l md:border-line" : ""}`}>
-              <dt className="order-2 m-0 max-w-[22ch] text-[15px] leading-snug text-muted">{stats[i][1]}</dt>
-              <dd className="order-1 m-0"><CountUp value={stats[i][0]} className="text-[clamp(40px,4.4vw,60px)] font-black leading-none" /></dd>
+        <dl className="m-0 grid grid-cols-[1fr_1.6fr_1fr] gap-3 border-y border-line py-8 sm:grid-cols-3">
+          {stats.map(([number, label], i) => (
+            <div key={label} data-reveal style={nth(i)} className="flex flex-col gap-1 sm:items-center sm:text-center">
+              <dt className="order-2 m-0 max-w-[24ch] text-[15px] leading-snug text-muted">{label}</dt>
+              <dd className="order-1 m-0"><CountUp value={number} className="whitespace-nowrap text-[clamp(22px,4vw,54px)] font-black leading-tight" /></dd>
             </div>
           ))}
         </dl>
@@ -148,8 +146,8 @@ export function Stats({ locale }: { locale: Locale }) {
 }
 
 /** Four rules as words and sentences, split by hairlines: no icons in circles. */
-export function Values({ locale }: { locale: Locale }) {
-  const t = COPY[locale].values;
+export function Values() {
+  const t = COPY.en.values;
   return (
     <section aria-label={t.kicker}>
       <Container className="flex flex-wrap gap-x-16 gap-y-7 py-[clamp(64px,8vw,120px)]">
@@ -172,35 +170,47 @@ export function Values({ locale }: { locale: Locale }) {
 }
 
 /** One main offer with a real picture, three short ones, then how a project runs as a timeline. */
-export function Services({ locale }: { locale: Locale }) {
+function ServiceDetails({ item }: { item: (typeof COPY)[Locale]["services"]["items"][number] }) {
+  if (item.length === 3) return <span className="text-[15px] text-muted">{item[2]}</span>;
+  return (
+    <>
+      <ul className="my-1 grid list-disc gap-x-9 gap-y-1 pl-5 text-[15px] text-soft marker:text-amber sm:grid-cols-2">
+        {item[2].map((detail) => <li key={detail}>{detail}</li>)}
+      </ul>
+      <span className="text-[15px] text-muted">{COPY.en.services.built} {item[3]}</span>
+    </>
+  );
+}
+
+export function Services({ locale, page = false }: { locale: Locale; page?: boolean }) {
   const t = COPY[locale].services;
   const [main, ...rest] = t.items;
   return (
-    <section id="services" className="scroll-mt-20 border-y border-line bg-sheet">
-      <Container className="flex flex-col gap-10 py-[clamp(64px,8vw,112px)]">
-        <div data-reveal className="flex max-w-[760px] flex-col gap-4">
-          <h2 className={T.h2}>{t.title}</h2>
+    <section id="services" aria-label={locale === "en" ? COPY.en.services.kicker : t.title} className="scroll-mt-20 border-y border-line bg-sheet">
+      <Container className={`flex flex-col gap-10 ${page ? "py-10" : "py-[clamp(64px,8vw,112px)]"}`}>
+        <div data-reveal className="flex max-w-[920px] flex-col gap-4">
+          <h2 className={page ? T.h3 : T.h2}>{t.title}</h2>
           <p className={`${T.lead} max-w-[52ch]`}>{t.sub}</p>
         </div>
         <div className="flex flex-wrap items-start gap-x-14 gap-y-7">
           <article data-reveal style={nth(1)} className="min-w-0 flex-[1.3_1_480px] overflow-hidden rounded-2xl bg-card">
             <div data-tilt className="overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={asset(webp(game("meh-merge").keyArt))} width={1024} height={500} loading="lazy" alt="Meh Merge key art" className="aspect-[1024/500] w-full object-cover" />
+            <img src={asset(webp(game("meh-merge").keyArt))} width={1024} height={500} loading="lazy" alt="Meh Merge" className="aspect-[1024/500] w-full object-cover" />
             </div>
             <div className="flex flex-col gap-3 px-[clamp(20px,3vw,32px)] pb-[30px] pt-[26px]">
               <span className="text-[14px] font-bold text-label">{t.mainLabel}</span>
               <h3 className="m-0 text-[clamp(32px,3.4vw,42px)] font-black leading-none">{main[0]}</h3>
-              <p className={T.body}>{main[1]} {main[2].join(" · ")}.</p>
-              <span className="text-[15px] text-muted">{t.built} {main[3]}</span>
+              <p className={T.body}>{main[1]}</p>
+              <ServiceDetails item={main} />
             </div>
           </article>
           <div className="min-w-0 flex-[1_1_340px]">
-            {rest.map(([title, pitch, , built], i) => (
-              <div key={title} data-reveal style={nth(i + 2)} className="flex flex-col gap-1.5 border-t border-line py-5">
-                <h3 className={T.item}>{title}</h3>
-                <p className={T.body}>{pitch}</p>
-                <span className="text-[14px] text-muted">{t.built} {built}</span>
+            {rest.map((item, i) => (
+              <div key={item[0]} data-reveal style={nth(i % 3)} className="flex flex-col gap-1.5 border-t border-line py-5">
+                <h3 className={T.item}>{item[0]}</h3>
+                <p className={T.body}>{item[1]}</p>
+                <ServiceDetails item={item} />
               </div>
             ))}
           </div>
@@ -208,7 +218,7 @@ export function Services({ locale }: { locale: Locale }) {
         <div className="flex flex-col gap-[22px]">
           <div data-reveal className="flex flex-wrap items-center justify-between gap-3">
             <h3 className={T.item}>{t.howTitle}</h3>
-            <Button href="#contact" variant="outline">{t.start}</Button>
+            <Button href={page ? asset(href(locale, "/contact/")) : "#contact"} variant="outline">{t.start}</Button>
           </div>
           <ol className="m-0 flex list-none flex-wrap gap-x-7 gap-y-6 p-0">
             {t.steps.map(([title, text], i) => (
@@ -226,10 +236,10 @@ export function Services({ locale }: { locale: Locale }) {
 }
 
 /** Bill's real path as a dated list, next to his portrait. */
-export function Studio({ locale }: { locale: Locale }) {
-  const t = COPY[locale].studio;
+export function Studio() {
+  const t = COPY.en.studio;
   return (
-    <section id="studio" className="scroll-mt-20">
+    <section id="studio" aria-label={t.kicker} className="scroll-mt-20">
       <Container className="flex flex-wrap items-start gap-x-16 gap-y-8 pb-[clamp(48px,6vw,88px)] pt-[clamp(64px,8vw,120px)]">
         <figure data-reveal className="m-0 flex min-w-0 max-w-[340px] flex-[0_1_340px] flex-col gap-2.5">
           <div className="flex aspect-[4/5] items-end justify-center overflow-hidden rounded-2xl bg-raise">
@@ -243,7 +253,7 @@ export function Studio({ locale }: { locale: Locale }) {
         <div data-reveal style={nth(1)} className="flex min-w-0 flex-[1.4_1_460px] flex-col gap-[18px]">
           <h2 className={T.h2}>{t.title2[0]}<br />{t.title2[1]}</h2>
           <p className="m-0 max-w-[56ch] text-[18px] leading-relaxed text-soft">{t.body} {t.before}</p>
-          <ul className="m-0 mt-2 list-none border-b border-line p-0">
+          <ul aria-label={t.worked} className="m-0 mt-2 list-none border-b border-line p-0">
             {t.jobs.map(([when, where, what]) => (
               <li key={where} className="flex flex-wrap gap-x-5 gap-y-0.5 border-t border-line py-3.5">
                 <span className="flex-[0_0_96px] text-[15px] text-faint">{when}</span>
@@ -261,13 +271,13 @@ export function Studio({ locale }: { locale: Locale }) {
 export type LatestStory = { slug: string; title: string; dek: string; date: string };
 
 /** The newest story, as one line. */
-export function Latest({ locale, story }: { locale: Locale; story?: LatestStory }) {
+export function Latest({ story }: { story?: LatestStory }) {
   if (!story) return null;
-  const t = COPY[locale].latest;
+  const t = COPY.en.latest;
   return (
     <section aria-label={t.label}>
       <Container className="pb-[clamp(48px,6vw,88px)]">
-        <Link href={href(locale, `/news/${story.slug}/`)} data-reveal className="group flex flex-wrap items-baseline gap-x-7 gap-y-1.5 border-y border-line py-6 text-white no-underline hover:text-white">
+        <Link href={href("en", `/news/${story.slug}/`)} data-reveal className="group flex flex-wrap items-baseline gap-x-7 gap-y-1.5 border-y border-line py-6 text-white no-underline hover:text-white">
           <span className="flex-[0_0_180px] text-[14px] font-bold text-faint">{t.label} · {story.date}</span>
           <span className="flex min-w-0 flex-[1_1_420px] flex-col gap-1"><b className="text-[28px] font-black leading-[1.1] group-hover:text-amber">{story.title}</b>
             <span className="text-[17px] text-muted">{story.dek}</span></span>
@@ -278,11 +288,12 @@ export function Latest({ locale, story }: { locale: Locale; story?: LatestStory 
   );
 }
 
-export function Contact({ locale }: { locale: Locale }) {
-  const t = COPY[locale].contact;
+export function Contact() {
+  const locale = "en";
+  const t = COPY.en.contact;
   const others = CONTACTS.filter((c) => c.kind !== "email" && c.kind !== "zalo");
   return (
-    <section id="contact" className="scroll-mt-20">
+    <section id="contact" aria-label={t.kicker} className="scroll-mt-20">
       <Container className="flex flex-col gap-[22px] pb-[clamp(72px,9vw,128px)] pt-[clamp(40px,5vw,72px)]">
         <h2 data-reveal className="m-0 text-[clamp(48px,7vw,96px)] font-black leading-[0.92] tracking-[-0.015em]">{t.title}<br /><span className="text-amber">{t.ship}</span></h2>
         <p data-reveal style={nth(1)} className={`${T.lead} max-w-[48ch]`}>{t.sub}</p>

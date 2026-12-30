@@ -111,12 +111,12 @@ html.lite { scroll-behavior: auto; }
 @keyframes hero-fade { from { opacity: 0; transform: translateY(14px); } }
 .lite .hero-fade { animation: none; }
 
-/* The five game screens in the hero. Each card is a wrapper and its image, so the moves never fight: the wrapper is
+/* The game screens in the hero. Each card is a wrapper and its image, so the moves never fight: the wrapper is
    dealt in once (transform), then HeroHand moves it from one eased loop (translate, rotate: mouse drift, the fan on
    hover, the spread on scroll); the image lifts and grows when its card is picked (transform, also from the loop) and
    the centre one bobs (translate). No CSS transitions on those: restarted every frame, they shook the cards. */
-.hero-cards { perspective: 1600px; transform-style: preserve-3d; }
-.hero-cards > .hero-card { position: absolute; display: block; aspect-ratio: 9 / 16; rotate: var(--rot);
+.hero-cards { perspective: 1600px; pointer-events: none; }
+.hero-cards > .hero-card { pointer-events: auto; position: absolute; display: block; aspect-ratio: 9 / 16; rotate: var(--rot);
   transition: filter .3s ease; animation: hero-deal .8s cubic-bezier(.22, 1, .36, 1) var(--delay) backwards; }
 .hero-card img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 22px;
   box-shadow: 0 30px 60px rgb(var(--c-shadow) / .6); transition: box-shadow .4s ease; }
@@ -128,6 +128,11 @@ html.lite { scroll-behavior: auto; }
 .hero-card--c img { outline: 3px solid #FFB84D; outline-offset: -3px; animation: hero-bob 5s ease-in-out 1.2s infinite; }
 .hero-card--r { --rot: 10deg; --delay: .5s; right: 10%; top: 15%; width: 24%; z-index: 1; }
 .hero-card--rr { --rot: 17deg; --delay: .7s; right: 0; top: 29%; width: 22%; }
+@media (max-width: 520px) {
+  .hero-card--rr { right: -2%; }
+  .hero-card--ll { left: -2%; }
+  .hero-card--r { right: 11%; width: 23%; }
+}
 @keyframes hero-deal { from { opacity: 0; transform: translateY(90px) rotate(6deg); } }
 @keyframes hero-bob { 50% { translate: 0 -12px; } }
 /* the picked card comes forward lit, the rest of the hand steps back */
@@ -189,3 +194,8 @@ html.lite { scroll-behavior: auto; }
 /* Ask panel */
 .ask-heading { @apply mb-3 text-[22px] font-black leading-tight tracking-tight text-white sm:mb-4 sm:text-[29px] low:mb-2 low:text-[19px] short:mb-3 short:text-[25px]; }
 .ask-primary { @apply flex min-h-[49px] w-full items-center justify-center gap-2 rounded-xl bg-[#fca334] px-3 text-[17px] font-black text-[#251708] shadow-[0_3px_#ae5d19] hover:bg-amber disabled:opacity-60 sm:min-h-[54px] sm:text-[18px] low:min-h-[46px] low:text-[16px] short:min-h-[50px]; }
+
+.hero-cards > .hero-card:focus-visible { z-index: 5; }
+.game-action { scroll-margin-block: 100px 210px; }
+html[lang="vi"] main:not(:has(#ask-card)) :is(h1,h2,h3) { line-height: 1.16; text-wrap: balance; }
+html[lang="vi"] main:not(:has(#ask-card)) p { text-wrap: pretty; }

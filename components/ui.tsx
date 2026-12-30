@@ -1,5 +1,7 @@
 import clsx from "clsx";
-import { asset, PLAY_URL, SITE } from "@/lib/site";
+import type { Locale } from "@/lib/site";
+import { gameName, playLink, type Game } from "@/content/games";
+import { COPY } from "@/content/copy";
 import { Fox } from "./Fox";
 import { Icon } from "./icons";
 
@@ -33,27 +35,28 @@ export function Button({ variant = "amber", size = "md", icon, className, childr
   );
 }
 
-/** Stand-in drawn to the layout of Google's badge; swap for the official artwork before launch.
- *  While a game is still in closed testing its store page is a 404 for the public, so the badge says
- *  "coming soon" and opens an email to ask for a place in the test instead. */
-export function PlayBadge({ pkg, live = false, name = "", height = 48, className }: { pkg: string; live?: boolean; name?: string; height?: number; className?: string }) {
-  const logo = Math.round(height * 0.42);
+export function PlayButton({ game, locale, named }: { game: Game; locale: Locale; named?: boolean }) {
+  const t = COPY[locale].games;
+  const link = playLink(game);
+  const name = gameName(game, locale);
+  if (!link) return <span className="inline-flex min-h-11 items-center font-bold" style={{ color: game.label }}>{t[game.status]}</span>;
+  if (!game.playPackage) {
+    const label = named ? `${locale === "vi" ? "Chơi" : "Play"} ${name}` : t.play;
+    return <Button href={link} icon={game.platform === "web"} aria-label={named ? label : `${label} · ${name}`} className="game-action !px-4 sm:!px-5">{label}</Button>;
+  }
+  const logo = 21;
   return (
-    <a
-      href={live ? PLAY_URL(pkg) : `mailto:${SITE.email}?subject=${encodeURIComponent(`${name} test`.trim())}`}
-      aria-label={live ? "Get it on Google Play" : `${name} is coming soon to Google Play. Email the studio to join the test`}
-      className={clsx("inline-flex flex-none items-center rounded-[10px] border border-[#A6A6A6] bg-black text-white no-underline", className)}
-      style={{ height, gap: height * 0.18, padding: `0 ${height * 0.3}px 0 ${height * 0.24}px`, fontFamily: "system-ui, 'Segoe UI', sans-serif" }}
-    >
+    <a href={link} aria-label={locale === "vi" ? `Tải ${name} trên Google Play` : `Get ${name} on Google Play`}
+      className="game-action inline-flex h-[50px] flex-none items-center gap-2 rounded-[10px] border border-[#A6A6A6] bg-black px-4 text-white no-underline hover:border-amber">
       <svg width={logo} height={Math.round((logo * 29) / 26)} viewBox="0 0 26 29" aria-hidden="true">
         <polygon points="0,0 13,14.5 0,29" fill="#00C3FF" />
         <polygon points="0,0 18.5,10 13,14.5" fill="#00E676" />
         <polygon points="0,29 13,14.5 18.5,19" fill="#FF3A44" />
         <polygon points="18.5,10 26,14.5 18.5,19 13,14.5" fill="#FFD500" />
       </svg>
-      <span className="flex flex-col text-left leading-none" style={{ gap: height * 0.04 }}>
-        <span style={{ fontSize: Math.round(height * 0.17), letterSpacing: "0.06em" }}>{live ? "GET IT ON" : "COMING SOON TO"}</span>
-        <span className="whitespace-nowrap font-medium" style={{ fontSize: Math.round(height * 0.36), letterSpacing: "-0.01em" }}>Google Play</span>
+      <span className="flex flex-col gap-0.5 text-left font-sans leading-none">
+        <span className="text-[10px] font-bold tracking-wide">{locale === "vi" ? "TẢI TRÊN" : "GET IT ON"}</span>
+        <span className="whitespace-nowrap text-[18px] font-bold">Google Play</span>
       </span>
     </a>
   );
@@ -69,11 +72,11 @@ export function YouTubeMark({ width = 34 }: { width?: number }) {
 }
 
 /** The fox on a dark disc with an amber ring: never on amber, where its ears and face disappear. */
-export function FoxMedallion({ className, cutout = false }: { className?: string; cutout?: boolean }) {
+export function FoxMedallion({ className, cutout = false, label }: { className?: string; cutout?: boolean; label?: string }) {
   return (
     <div className={clsx("flex aspect-square items-center justify-center rounded-full border-[3px] border-amber bg-disc",
       cutout ? "shadow-[0_0_0_8px_rgb(var(--c-base)),0_0_0_18px_rgba(255,184,77,.12)]" : "shadow-[0_0_0_14px_rgba(255,184,77,.10),0_0_0_28px_rgba(255,184,77,.04)]", className)}>
-      <Fox className="w-[68%]" />
+      <Fox label={label} className="w-[68%]" />
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import type { Locale } from "./site";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -76,63 +77,49 @@ export function parseBlocks(body: string): Block[] {
 }
 
 /** Drafts show only in review builds (NEXT_PUBLIC_SHOW_DRAFTS=1, set by scripts/deploy-preview.sh). */
-export function loadPosts({ drafts = process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1" } = {}): Post[] {
+export function loadPosts({ locale = "en", drafts = process.env.NEXT_PUBLIC_SHOW_DRAFTS === "1" }: { locale?: Locale; drafts?: boolean } = {}): Post[] {
   if (!fs.existsSync(DIR)) return [];
   return fs.readdirSync(DIR).filter((f) => f.endsWith(".md")).map((f) => {
-    const { meta, body } = frontmatter(fs.readFileSync(path.join(DIR, f), "utf8"));
+    const { meta, body: original } = frontmatter(fs.readFileSync(path.join(DIR, f), "utf8"));
+    const [en, vi] = original.split("<!-- vi -->");
+    const body = locale === "vi" ? vi ?? "" : en;
     return {
       slug: f.replace(/\.md$/, ""),
-      title: meta.title, dek: meta.dek, date: meta.date, category: meta.category, cover: meta.cover,
+      title: locale === "vi" ? meta.titleVi : meta.title, dek: locale === "vi" ? meta.dekVi : meta.dek, date: meta.date, category: meta.category, cover: meta.cover,
       tags: list(meta.tags), games: list(meta.games), hero: meta.hero || meta.cover,
       draft: meta.draft === "true",
       minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)),
       blocks: parseBlocks(body),
     };
-  }).filter((p) => drafts || !p.draft).sort((a, b) => dated(b).localeCompare(dated(a)));
+  }).filter((p) => p.title && (drafts || !p.draft)).sort((a, b) => dated(b).localeCompare(dated(a)));
 }
 
 /** Stories without a real date yet ("[DATE]") sort after the dated ones. */
 const dated = (p: Post) => (/^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : "0000");
 
-export const postBySlug = (slug: string) => loadPosts().find((p) => p.slug === slug);
+export const postBySlug = (slug: string, locale: Locale = "en") => loadPosts({ locale }).find((p) => p.slug === slug);
 
 export const CATEGORIES = ["Announcements", "Games", "Partnerships", "Studio"];
 
-/** Shown at /news/blocks/: every block, with the text that makes it. */
-export const BLOCK_GUIDE = `## Text
-Plain paragraphs, two to four sentences each. Links like [the press kit](/press/) and **bold** work inside them. Put the news itself in the first paragraph: who, what, when.
-
-:::person Bill (Trương Ngọc Châu) | Founder, Bill The Dev
-A quote from a named person, with their role. One or two per story at most, and only words they really said.
-:::
+export const blockGuide = (locale: Locale) => `## ${locale === "vi" ? "Đoạn văn và liên kết" : "Text and links"}
+${locale === "vi" ? "Xem [tư liệu báo chí](/vi/press/) để tải **ảnh game**." : "Download **game art** from the [press kit](/press/)."}
 
 :::facts
-Platform: Android, on Google Play
-Price: Free, with ads
-Release: 12 November 2026
+${locale === "vi" ? "Nền tảng: Trình duyệt" : "Platform: Browser"}
 :::
 
-:::image /img/games/slam-cards/table.jpg
-A picture with a caption, when the hero is not enough.
+:::image /img/games/hold-my-pho/feature.jpg
+Hold My Pho
 :::
 
-:::video U5scIFVhbkg /img/games/meh-merge/feature.jpg
-A trailer inside the story (the poster is our own image).
+:::video jDEvL7Kaw4o /img/games/hold-my-pho/feature.jpg
+Hold My Pho
 :::
 
 :::gallery
-/img/games/nah-blocks/shot1.jpg
-/img/games/nah-blocks/shot2.jpg
-/img/games/nah-blocks/shot3.jpg
+/img/games/hold-my-pho/play1.jpg
+/img/games/hold-my-pho/play2.jpg
 :::
 
-:::game slam-cards
-:::
-
-## A team project
-For work Bill did inside another studio's team: image | name | studio · platform | official link. Say what the team made and that Bill was part of it.
-
-:::project /img/news/past/shmackle-week41.webp | Shmackle | CurlyBlue · VR on Meta Quest | https://www.meta.com/
-Bill was part of the CurlyBlue team on the game's look and its updates.
-:::
-`;
+:::game meh-merge
+:::`;

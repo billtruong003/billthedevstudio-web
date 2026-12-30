@@ -30,7 +30,7 @@ export function Reveal({ children, className, delay = 0, y = 16 }: { children: R
 export function HeroTitle({ lines, className, as: Tag = "h1" }: { lines: [string, string]; className?: string; as?: "h1" | "p" }) {
   return (
     <Tag className={className}>
-      <span className="block overflow-hidden pb-[0.06em]"><span className="hero-up block">{lines[0]}</span></span>
+      <span className="block overflow-hidden pb-[0.06em]"><span className="hero-up block">{lines[0]}</span></span>{" "}
       <span className="hero-stamp block text-amber">{lines[1]}</span>
     </Tag>
   );
@@ -120,7 +120,7 @@ export function HeroHand({ className, children }: { className?: string; children
       cancelAnimationFrame(frame);
     };
   }, []);
-  return <div ref={ref} aria-hidden="true" className={className}>{children}</div>;
+  return <div ref={ref} className={className}>{children}</div>;
 }
 
 /** "Scroll for more", pinned to the bottom of the first screen at any size (on a phone the hero is taller than the
@@ -186,7 +186,7 @@ export function CountUp({ value, className }: { value: string; className?: strin
   const ref = useRef<HTMLElement>(null);
   const seen = useInView(ref, { once: true, amount: 0.6 });
   const reduce = useLite();
-  const m = value.match(/^(\d+(?:\.\d+)?)(.*)$/);
+  const m = value.replace(",", ".").match(/^(\d+(?:\.\d+)?)(.*)$/);
   const target = m ? Number(m[1]) : 0;
   const mv = useMotionValue(0);
   const [shown, setShown] = useState(value);
@@ -197,7 +197,7 @@ export function CountUp({ value, className }: { value: string; className?: strin
     const c = animate(mv, target, { duration: 1.2, ease: EASE, onUpdate: (v) => setShown(`${v.toFixed(decimals)}${m[2]}`) });
     return () => c.stop();
   }, [seen]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <b ref={ref} className={className}>{shown}</b>;
+  return <b ref={ref} className={className}>{value.includes(",") ? shown.replace(".", ",") : shown}</b>;
 }
 
 const ICON_MOTION = [

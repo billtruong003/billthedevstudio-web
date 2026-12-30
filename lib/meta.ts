@@ -12,7 +12,7 @@ export function pageMeta(locale: Locale, path: string, title?: string, descripti
     title: full,
     description: description ?? t.description,
     alternates: { canonical: href(locale, path), languages: { en: href("en", path), vi: href("vi", path), "x-default": href("en", path) } },
-    openGraph: { title: full, description: description ?? t.description, url: href(locale, path), siteName: "Bill The Dev", type: "website", images: [image] },
+    openGraph: { locale: locale === "vi" ? "vi_VN" : "en_US", title: full, description: description ?? t.description, url: href(locale, path), siteName: "Bill The Dev", type: "website", images: [{ url: image, alt: full }] },
     icons: { icon: "/favicon.svg" },
   };
 }

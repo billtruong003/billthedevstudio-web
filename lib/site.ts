@@ -22,4 +22,3 @@ export const LOCALES: Locale[] = ["en", "vi"];
 export const href = (locale: Locale, path = "/") => (locale === "en" ? path : `/${locale}${path === "/" ? "/" : path}`);
 
 export const PLAY_URL = (pkg: string) => `https://play.google.com/store/apps/details?id=${pkg}`;
-export const YOUTUBE_URL = (id: string) => `https://www.youtube.com/watch?v=${id}`;

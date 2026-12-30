@@ -1,9 +1,9 @@
 // Structured data (schema.org JSON-LD) for search engines: one studio, one founder and one site, each
 // with a stable @id so every page, the game at play.billthedevstudio.com and the portfolio at
 // billthedev.com can point at the same entities instead of describing them again.
-import type { Game } from "@/content/games";
+import { gameName, platformName, playLink, type Game } from "@/content/games";
 import { STUDIO_FACEBOOK, STUDIO_TIKTOK, STUDIO_YOUTUBE } from "@/content/studio";
-import { href, PLAY_URL, SITE, type Locale } from "./site";
+import { href, SITE, type Locale } from "./site";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const SITE_ID = `${SITE.url}/#website`;
@@ -60,43 +60,37 @@ export function breadcrumbs(locale: Locale, trail: [string, string][]) {
 }
 
 /** A game page: VideoGame plus the app type that lets Google show it as an app (no ratings claimed). */
-export function videoGame(game: Game, locale: Locale, description: string) {
+export function videoGame(game: Game, locale: Locale) {
   const web = game.platform === "web";
+  const link = playLink(game);
   return {
-    "@type": ["VideoGame", web ? "WebApplication" : game.platform === "quest" ? "SoftwareApplication" : "MobileApplication"],
+    "@type": ["VideoGame", web ? "WebApplication" : game.platform === "android" ? "MobileApplication" : "SoftwareApplication"],
     "@id": `${SITE.url}/games/${game.slug}/#game`,
-    name: game.name,
-    description,
+    name: gameName(game, locale),
+    alternateName: locale === "vi" && game.viName ? game.name : game.viName,
+    description: game.hook[locale],
     url: `${SITE.url}${href(locale, `/games/${game.slug}/`)}`,
     image: `${SITE.url}${game.keyArt}`,
     applicationCategory: "GameApplication",
-    operatingSystem: web ? "Any (web browser)" : game.platform === "quest" ? "Meta Horizon OS" : "Android",
-    gamePlatform: web ? "Web browser" : game.platform === "quest" ? "Meta Quest" : "Android",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    operatingSystem: web ? "Any (web browser)" : game.platform === "quest" ? "Meta Horizon OS" : platformName(game),
+    gamePlatform: platformName(game, locale),
+    offers: link ? { "@type": "Offer", price: "0", priceCurrency: "USD", url: link } : undefined,
     author: { "@id": ORG_ID },
     publisher: { "@id": ORG_ID },
-    ...(web && game.playUrl ? { sameAs: [game.playUrl] } : {}),
-    // a Play link only once the listing is public (closed testing has none)
-    ...(!web && game.storeLive && game.playPackage ? { installUrl: PLAY_URL(game.playPackage) } : {}),
+    ...(link ? web ? { sameAs: [link] } : { installUrl: link } : {}),
   };
 }
 
-/** A game page's trailer (YouTube, or a file on this site), so it can show in video results.
- *  `uploaded`: when it went up (the repo's date for a file; YouTube's for a video). */
-export function trailer(game: Game, locale: Locale, uploaded: string) {
-  const page = `${SITE.url}${href(locale, `/games/${game.slug}/`)}`;
-  const common = {
+export function trailer(game: Game, locale: Locale) {
+  if (!game.video && !game.trailerFile) return null;
+  return {
     "@type": "VideoObject",
-    "@id": `${page}#trailer`,
-    name: `${game.name} trailer`,
-    description: game.short[locale],
+    name: game.videoTitle?.[locale] ?? `Video · ${gameName(game, locale)}`,
+    description: game.hook[locale],
     thumbnailUrl: [`${SITE.url}${game.keyArt}`],
-    uploadDate: uploaded,
     publisher: { "@id": ORG_ID },
+    ...(game.video ? { embedUrl: `https://www.youtube-nocookie.com/embed/${game.video}` } : { contentUrl: `${SITE.url}${game.trailerFile}` }),
   };
-  if (game.trailer) return { ...common, embedUrl: `https://www.youtube.com/embed/${game.trailer}`, url: `https://www.youtube.com/watch?v=${game.trailer}` };
-  if (game.trailerFile) return { ...common, contentUrl: `${SITE.url}${game.trailerFile}` };
-  return null;
 }
 
 /** One <script type="application/ld+json"> body: several nodes in one graph. */

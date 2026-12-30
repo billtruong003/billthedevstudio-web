@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { COPY } from "@/content/copy";
-import { gameBySlug, platformName } from "@/content/games";
+import { gameBySlug, gameName, platformName } from "@/content/games";
 import type { Block } from "@/lib/news";
 import { asset, href, SITE, webp, type Locale } from "@/lib/site";
 import { Icon } from "../icons";
-import { Button, FoxMedallion, PlayBadge } from "../ui";
+import { FoxMedallion, PlayButton } from "../ui";
 import { LiteYouTube } from "./LiteYouTube";
 
 /** Inline text: [label](url) links and **bold**. */
@@ -35,14 +35,12 @@ export function GameCard({ slug, locale }: { slug: string; locale: Locale }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={asset(webp(g.icon))} alt="" className="h-20 w-20 flex-none rounded-[22px] object-cover" />
       <div className="flex min-w-0 flex-[1_1_220px] flex-col gap-0.5">
-        <span className="text-[14px] font-bold" style={{ color: g.label }}>{g.genre[locale]} · {platformName(g)}</span>
-        <b className="text-[22px] font-black leading-tight">{g.name}</b>
-        <span className="text-[16px] text-muted">{g.tagline[locale]}</span>
+        <span className="text-[14px] font-bold" style={{ color: g.label }}>{g.genre[locale]} · {platformName(g, locale)}</span>
+        <b className="text-[22px] font-black leading-tight">{gameName(g, locale)}</b>
+        <span className="text-[16px] text-muted">{g.hook[locale]}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {g.dropped ? <span className="inline-flex min-h-[46px] items-center rounded-full border-2 border-line2 px-6 text-[17px] font-extrabold text-muted">{t.games.dropped}</span>
-          : g.platform === "quest" ? <span className="inline-flex min-h-[46px] items-center rounded-full border-2 px-5 text-[16px] font-extrabold" style={{ borderColor: g.accent, color: g.label }}>{t.games.quest}</span>
-          : g.playPackage ? <PlayBadge pkg={g.playPackage} live={g.storeLive} name={g.name} height={46} /> : <Button href={g.playUrl} icon style={{ background: g.accent, color: g.onAccent }}>{t.games.play}</Button>}
+      <div className="flex w-full flex-wrap items-center gap-2">
+        <PlayButton game={g} locale={locale} />
         <Link href={href(locale, `/games/${g.slug}/`)} className="inline-flex min-h-[46px] items-center px-2 text-[16px] font-bold text-white underline decoration-amber/60 underline-offset-4">{t.games.details}</Link>
       </div>
     </div>
@@ -81,7 +79,7 @@ export function BlockView({ b, locale }: { b: Block; locale: Locale }) {
     case "quote":
       return (
         <figure className="my-2 flex items-center gap-5 rounded-3xl border border-line bg-card p-6">
-          <FoxMedallion className="w-[84px] flex-none" />
+          <FoxMedallion label={locale === "vi" ? "Chú cáo đeo kính đen của Bill The Dev" : undefined} className="w-[84px] flex-none" />
           <blockquote className="m-0 text-[clamp(22px,3vw,30px)] font-black leading-tight">{lines.join(" ")}</blockquote>
         </figure>
       );
@@ -98,9 +96,9 @@ export function BlockView({ b, locale }: { b: Block; locale: Locale }) {
     case "project": {
       // a team project Bill worked on: image | name | studio and platform | link (optional); the lines say what he did
       const [img, name, where, link] = split(arg);
-      const title = link ? <a href={link} className="text-white no-underline hover:text-amber">{name}</a> : name;
+      const title = link ? <a href={link} className="inline-flex min-h-11 items-center text-white underline decoration-amber/60 underline-offset-4 hover:text-amber">{name}</a> : name;
       return (
-        <article className="wide flex flex-wrap items-start gap-x-7 gap-y-4 border-t border-line pt-6">
+        <article className="wide flex flex-wrap items-start gap-x-7 gap-y-4 border-t border-line pt-6 max-sm:px-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {img && <img src={asset(img)} alt={name} loading="lazy" className="aspect-[16/10] w-full min-w-0 max-w-[320px] flex-[1_1_240px] rounded-xl object-cover" />}
           <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-1.5">
@@ -118,7 +116,7 @@ export function BlockView({ b, locale }: { b: Block; locale: Locale }) {
     case "video":
     {
       const [id, poster] = arg.split(/\s+/);
-      return <LiteYouTube id={id} poster={poster ? asset(poster) : undefined} caption={lines.join(" ")} />;
+      return <LiteYouTube locale={locale} id={id} poster={poster ? asset(poster) : undefined} caption={lines.join(" ")} />;
     }
     case "image":
       return (

@@ -8,8 +8,8 @@ export const generateStaticParams = () => loadPosts().map((p) => ({ slug: p.slug
 export const generateMetadata = ({ params }: { params: { slug: string } }) => {
   const p = postBySlug(params.slug);
   if (!p) return {};
-  const m = pageMeta("en", `/news/${p.slug}/`, p.title, p.dek);
-  return { ...m, openGraph: { ...m.openGraph, type: "article", images: [p.cover] }, robots: p.draft ? { index: false } : undefined };
+  const m = pageMeta("en", `/news/${p.slug}/`, p.title, p.dek, p.cover);
+  return { ...m, openGraph: { ...m.openGraph, type: "article" }, robots: p.draft ? { index: false } : undefined };
 };
 
 export default function Page({ params }: { params: { slug: string } }) {

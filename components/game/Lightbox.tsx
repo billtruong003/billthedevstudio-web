@@ -4,10 +4,10 @@ import { useEffect, useRef } from "react";
 import { asset, webp } from "@/lib/site";
 import { Icon } from "../icons";
 
-type Props = { images: string[]; index: number; wide?: boolean; name: string; labels: { close: string; prev: string; next: string }; onIndex: (i: number) => void; onClose: () => void };
+type Props = { images: string[]; index: number; wide?: boolean; label: (index: number) => string; labels: { close: string; prev: string; next: string }; onIndex: (i: number) => void; onClose: () => void };
 
 /** Full-size screenshots: arrows, Esc, and a swipe on phones. */
-export function Lightbox({ images, index, wide, name, labels, onIndex, onClose }: Props) {
+export function Lightbox({ images, index, wide, label, labels, onIndex, onClose }: Props) {
   const startX = useRef<number | null>(null);
   const n = images.length;
   const go = (d: number) => onIndex((index + d + n) % n);
@@ -23,7 +23,7 @@ export function Lightbox({ images, index, wide, name, labels, onIndex, onClose }
   });
 
   return (
-    <div data-lightbox role="dialog" aria-modal="true" aria-label={`${name} screenshot ${index + 1} of ${n}`} className="fixed inset-0 z-[70] flex flex-col bg-black/95 px-3 pb-5 pt-2 sm:px-6"
+    <div data-lightbox role="dialog" aria-modal="true" aria-label={label(index)} className="fixed inset-0 z-[70] flex flex-col bg-black/95 px-3 pb-5 pt-2 sm:px-6"
       onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (startX.current === null) return;
@@ -38,12 +38,12 @@ export function Lightbox({ images, index, wide, name, labels, onIndex, onClose }
       <div className="flex min-h-0 flex-1 items-center justify-center gap-6">
         <button type="button" aria-label={labels.prev} onClick={() => go(-1)} className="hidden h-14 w-14 flex-none items-center justify-center rounded-full border border-[#5A5A62] text-white sm:inline-flex"><Icon name="left" /></button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={asset(webp(images[index]))} alt={`${name} screenshot ${index + 1}`} className={wide ? "max-h-full max-w-full rounded-[18px] object-contain" : "h-full max-h-[860px] max-w-full rounded-[18px] object-contain"} />
+        <img src={asset(webp(images[index]))} alt={label(index)} className={wide ? "max-h-full max-w-full rounded-[18px] object-contain" : "h-full max-h-[860px] max-w-full rounded-[18px] object-contain"} />
         <button type="button" aria-label={labels.next} onClick={() => go(1)} className="hidden h-14 w-14 flex-none items-center justify-center rounded-full border border-[#5A5A62] text-white sm:inline-flex"><Icon name="right" /></button>
       </div>
-      <div className="flex items-center justify-center gap-1.5 pt-4">
+      <div className="flex flex-wrap items-center justify-center pt-4">
         {images.map((_, i) => (
-          <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => onIndex(i)} className="flex h-8 items-center px-0.5">
+          <button key={i} type="button" aria-label={label(i)} onClick={() => onIndex(i)} className="flex h-11 w-11 items-center justify-center">
             <span className={i === index ? "block h-2 w-6 rounded-full bg-white" : "block h-2 w-2 rounded-full bg-line3"} />
           </button>
         ))}

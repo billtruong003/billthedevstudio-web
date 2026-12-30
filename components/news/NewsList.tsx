@@ -41,15 +41,15 @@ export function NewsList({ posts, categories, locale }: { posts: PostCard[]; cat
   const [top, ...rest] = shown;
   const chip = (label: string, value: string | null) => (
     <button key={label} type="button" aria-pressed={cat === value} onClick={() => setCat(value)}
-      className={`inline-flex min-h-[40px] flex-none items-center rounded-[10px] border-[1.5px] px-3.5 text-[15px] font-bold ${cat === value ? "border-white bg-white text-ink" : "border-line2 text-white hover:border-white/60"}`}>
+      className={`inline-flex min-h-11 flex-none items-center rounded-[10px] border-[1.5px] px-3.5 text-[15px] font-bold ${cat === value ? "border-white bg-white text-ink" : "border-line2 text-white hover:border-white/60"}`}>
       {label}
     </button>
   );
   return (
     <>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        {used.length > 1 ? <nav aria-label="Categories" className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none]">{[chip(t.all, null), ...used.map((c) => chip(t.cats[c] ?? c, c))]}</nav> : <span />}
-        <a href={asset("/news/rss.xml")} className="inline-flex min-h-[44px] items-center text-[15px] font-bold text-muted underline decoration-amber/60 underline-offset-4">{t.rss}</a>
+        {used.length > 1 ? <nav aria-label={locale === "vi" ? "Chủ đề" : "Categories"} className="flex max-w-full gap-2 overflow-x-auto [scrollbar-width:none]">{[chip(t.all, null), ...used.map((c) => chip(t.cats[c] ?? c, c))]}</nav> : <span />}
+        <a href={asset(href(locale, "/news/rss.xml"))} className="inline-flex min-h-[44px] min-w-11 items-center justify-center text-[15px] font-bold text-muted underline decoration-amber/60 underline-offset-4">{t.rss}</a>
       </div>
       {top && (
         <Reveal className="mt-7">
@@ -58,7 +58,7 @@ export function NewsList({ posts, categories, locale }: { posts: PostCard[]; cat
             <img src={asset(top.cover)} alt={top.title} className="aspect-video w-full min-w-0 flex-[1.4_1_480px] rounded-2xl object-cover object-top" />
             <span className="flex min-w-0 flex-[1_1_340px] flex-col gap-3">
               <PostMeta p={top} locale={locale} />
-              <b className="text-[clamp(30px,3.4vw,44px)] font-black leading-[1.02] group-hover:text-amber">{top.title}</b>
+              <b className="text-[clamp(30px,3.4vw,44px)] font-black leading-tight group-hover:text-amber">{top.title}</b>
               <span className="text-[19px] leading-relaxed text-soft">{top.dek}</span>
               <span className="text-[17px] font-bold text-white underline decoration-amber/60 underline-offset-4">{t.read}</span>
             </span>

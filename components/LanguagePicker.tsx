@@ -60,7 +60,7 @@ export function LanguagePicker({ locale }: { locale: Locale }) {
             role="listbox"
             aria-label={t.lang.title}
             className={clsx(
-              "z-50 flex flex-col gap-1 border border-line bg-sheet p-4 shadow-2xl",
+              "z-50 flex max-h-[90dvh] flex-col overflow-y-auto gap-1 border border-line bg-sheet p-4 shadow-2xl",
               "fixed inset-x-0 bottom-0 rounded-t-[26px] pb-6 sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:top-[calc(100%+8px)] sm:w-[300px] sm:rounded-[20px] sm:pb-4",
             )}
           >
@@ -80,7 +80,7 @@ export function LanguagePicker({ locale }: { locale: Locale }) {
                 >
                   <span className="flex min-w-0 flex-1 items-baseline gap-2.5">
                     <b className="text-[18px]">{l.native}</b>
-                    <span className="text-[14px] text-muted">{l.ready ? l.english : `${l.english} · ${t.lang.soon}`}</span>
+                    <span className="text-[14px] text-muted">{locale === "vi" ? (l.ready ? "" : t.lang.soon) : l.ready ? l.english : `${l.english} · ${t.lang.soon}`}</span>
                   </span>
                   {on && <Icon name="check" className="text-amber" />}
                 </button>

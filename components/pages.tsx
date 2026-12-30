@@ -1,24 +1,23 @@
 import { COPY } from "@/content/copy";
-import { GAMES, platformName, type Game } from "@/content/games";
-import { CONTACTS, FOUNDER_PHOTO, SOCIAL, STUDIO_YOUTUBE } from "@/content/studio";
-import { asset, href, SITE, webp, YOUTUBE_URL, type Locale } from "@/lib/site";
+import { GAMES, gameName, platformName, type Game } from "@/content/games";
+import { COLLAB, CONTACTS, FOUNDER_PHOTO, SOCIAL, STUDIO_YOUTUBE } from "@/content/studio";
+import { asset, href, SITE, webp, type Locale } from "@/lib/site";
+import { Biography, ContactGuide, ContactLinks, VietnameseHome } from "./home/Vietnamese";
+import { Library } from "./home/Library";
 import { Footer } from "./Footer";
 import { GameSheetContent } from "./game/GameSheetContent";
 import { SheetProvider } from "./game/SheetProvider";
 import { Header } from "./Header";
 import { Contact, Games, Hero, Latest, Services, Stats, Studio, Values } from "./home/Sections";
-import { ORG_ID, SITE_ID } from "@/lib/schema";
 import { loadPosts } from "@/lib/news";
 import { formatDate } from "@/lib/date";
 import { Lucy } from "./Lucy";
-import { breadcrumbs, founder, graph, organization, trailer, videoGame, website } from "@/lib/schema";
+import { breadcrumbs, founder, graph, organization, ORG_ID, SITE_ID, trailer, videoGame, website } from "@/lib/schema";
 
-/** When the trailers went up (the first trailer, 16/10/2026); a later one only moves this forward. */
-const TRAILER_DATE = "2026-10-16T09:00:00+07:00";
+import { Button, Container, FoxMedallion, T, TextLink, YouTubeMark } from "./ui";
 
 /** Structured data for search engines (lib/schema.ts). */
 const JsonLd = ({ nodes }: { nodes: object[] }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: graph(...nodes) }} />;
-import { Button, Container, FoxMedallion, T, TextLink, YouTubeMark } from "./ui";
 
 type Asset = { label: string; src: string; bg: string; fit: string; file: string };
 
@@ -43,22 +42,23 @@ function AssetGroup({ title, items }: { title: string; items: Asset[] }) {
 }
 
 export function HomePage({ locale }: { locale: Locale }) {
-  const top = loadPosts({ drafts: false })[0];
+  const top = locale === "en" ? loadPosts({ drafts: false })[0] : undefined;
   const story = top && { slug: top.slug, title: top.title, dek: top.dek, date: formatDate(top.date, locale) };
   return (
     <SheetProvider locale={locale}>
       <Header locale={locale} />
       <main>
-        <JsonLd nodes={[website, organization, founder]} />
-        <Hero locale={locale} />
-        {/* the newest story sits right under the first screen, so news like a launch is on the front page */}
-        <Latest locale={locale} story={story} />
-        <Games locale={locale} />
-        <Stats locale={locale} />
-        <Values locale={locale} />
-        <Services locale={locale} />
-        <Studio locale={locale} />
-        <Contact locale={locale} />
+        <JsonLd nodes={[website, organization, locale === "vi" ? { "@type": "Person", "@id": founder["@id"], name: "Bill" } : founder]} />
+        {locale === "vi" ? <VietnameseHome /> : <>
+          <Hero />
+          <Latest story={story} />
+          <Games />
+          <Stats locale={locale} />
+          <Values />
+          <Services locale={locale} />
+          <Studio />
+          <Contact />
+        </>}
       </main>
       <Footer locale={locale} />
       <Lucy locale={locale} />
@@ -68,7 +68,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
 /** A page of its own for what the home page shows as a section (games, the studio, contact): its own
  *  address and heading for search engines, the same section below. */
-function SectionPage({ locale, page, path, schemaType, children }: { locale: Locale; page: "games" | "about" | "contact"; path: string; schemaType: string; children: React.ReactNode }) {
+function SectionPage({ locale, page, path, schemaType, children }: { locale: Locale; page: keyof typeof COPY.en.pages; path: string; schemaType: string; children: React.ReactNode }) {
   const t = COPY[locale].pages[page];
   const url = `${SITE.url}${href(locale, path)}`;
   return (
@@ -92,13 +92,35 @@ function SectionPage({ locale, page, path, schemaType, children }: { locale: Loc
 }
 
 export const GamesPage = ({ locale }: { locale: Locale }) => (
-  <SectionPage locale={locale} page="games" path="/games/" schemaType="CollectionPage"><Games locale={locale} /></SectionPage>
+  <SectionPage locale={locale} page="games" path="/games/" schemaType="CollectionPage"><Library locale={locale} /></SectionPage>
 );
 export const AboutPage = ({ locale }: { locale: Locale }) => (
-  <SectionPage locale={locale} page="about" path="/about/" schemaType="AboutPage"><Studio locale={locale} /><Values locale={locale} /></SectionPage>
+  <SectionPage locale={locale} page="about" path="/about/" schemaType="AboutPage">{locale === "vi" ? <Biography /> : <><Studio /><Values /></>}</SectionPage>
 );
 export const ContactPage = ({ locale }: { locale: Locale }) => (
-  <SectionPage locale={locale} page="contact" path="/contact/" schemaType="ContactPage"><Contact locale={locale} /></SectionPage>
+  <SectionPage locale={locale} page="contact" path="/contact/" schemaType="ContactPage">{locale === "vi" ? <ContactGuide /> : <Contact />}</SectionPage>
+);
+
+export const ServicesPage = ({ locale }: { locale: Locale }) => (
+  <SectionPage locale={locale} page="services" path="/services/" schemaType="WebPage">
+    <div className="mt-10"><Services locale={locale} page /></div>
+    <Container className="flex max-w-[860px] flex-col items-start gap-5 py-16">
+      {locale === "vi" ? <>
+        <h2 className={T.h3}>Những dự án mình từng làm cùng các nhóm khác</h2>
+        <p className={T.body}>Nếu bạn từng chơi Shmackle trên kính Meta Quest thì chiếc máy tính bảng bạn dùng trong game là phần mình làm. Khi chuyển từ lập trình Unity XR sang làm Technical Artist, mình cũng viết shader để làm lại phần hình ảnh của game.</p>
+        <p className={T.body}>Trong ứng dụng Applaydu, mình cùng nhóm làm hai trò chơi nhỏ là Treasure Toss và Animalody. Còn với Merge Fruit thì mình tham gia từ bản chơi thử đầu tiên cho đến khi nhóm phát hành game.</p>
+        <p className={T.body}>Mình là một trong những lập trình viên của nhóm làm Animal Push Royale. Với game chiến thuật <TextLink href={COLLAB.href}>{COLLAB.name}</TextLink>, mình phụ trách lập trình các tính năng và hệ thống gameplay.</p>
+        <p className={T.body}>Ngoài game, mình còn góp phần làm bản mô phỏng kỹ thuật số (digital twin) mà Jensen Huang đã dùng thử tại NVIDIA AI Summit Tokyo 2024.</p>
+        <p className={T.body}>Nếu bạn cần xem CV đầy đủ để bàn với nhóm thì cứ gửi email cho mình nhé.</p>
+        <ContactLinks />
+      </> : <>
+        <h2 className={T.h3}>Work with other teams</h2>
+        <p className={T.body}>At FPT IS, I worked with the akaVerse team on Animal Push Royale, which reached the Top 6 at Vietnam GameVerse 2024. I also contributed to the digital twin demo Jensen Huang tried at NVIDIA AI Summit Tokyo 2024.</p>
+        <p className={T.body}>I built features and gameplay systems with HIT Studio for <TextLink href={COLLAB.href}>{COLLAB.name}</TextLink>.</p>
+        <Button href={CONTACTS[0].href}>Email Bill</Button>
+      </>}
+    </Container>
+  </SectionPage>
 );
 
 export function GamePage({ game, locale }: { game: Game; locale: Locale }) {
@@ -107,9 +129,9 @@ export function GamePage({ game, locale }: { game: Game; locale: Locale }) {
       <Header locale={locale} />
       <main>
         <JsonLd nodes={[
-          videoGame(game, locale, game.short[locale]),
-          breadcrumbs(locale, [[COPY[locale].pages.games.title, "/games/"], [game.name, `/games/${game.slug}/`]]),
-          ...[trailer(game, locale, game.trailerDate ?? TRAILER_DATE)].filter((v) => v !== null),
+          videoGame(game, locale),
+          breadcrumbs(locale, [[COPY[locale].pages.games.title, "/games/"], [gameName(game, locale), `/games/${game.slug}/`]]),
+          ...[trailer(game, locale)].filter((v) => v !== null),
         ]} />
         <GameSheetContent game={game} locale={locale} mode="page" />
       </main>
@@ -121,11 +143,7 @@ export function GamePage({ game, locale }: { game: Game; locale: Locale }) {
 
 export function PressPage({ locale }: { locale: Locale }) {
   const t = COPY[locale].press;
-  const files = (g: Game): [string, string][] => [
-    ...(g.trailer ? [[t.trailer, YOUTUBE_URL(g.trailer)] as [string, string]] : []),
-    [t.icons, asset(g.platform === "web" ? `/press/${g.slug}-icon.jpg` : `/press/${g.slug}-icon.png`)],
-    [t.shots, `mailto:${SITE.email}?subject=${encodeURIComponent(g.name + " screenshots")}`],
-  ];
+  const vi = locale === "vi";
   return (
     <>
       <Header locale={locale} />
@@ -136,10 +154,10 @@ export function PressPage({ locale }: { locale: Locale }) {
             <h1 className={T.h1}>{t.kicker}</h1>
             <p className={`${T.lead} max-w-[44ch]`}>{t.sub}</p>
           </div>
-          <Button href={`mailto:${SITE.email}?subject=Press%20materials`} size="lg">{t.all}</Button>
+          <Button href={`mailto:${SITE.email}?subject=${encodeURIComponent(vi ? "Phỏng vấn" : "Press materials")}`} size="lg">{t.all}</Button>
         </Container>
         <Container className="flex flex-wrap items-start gap-x-16 gap-y-8 pb-16">
-          <dl className="m-0 min-w-0 flex-[1_1_360px] border-b border-line">
+          <dl aria-label={vi ? "Thông tin nhanh" : COPY.en.press.facts} className="m-0 min-w-0 flex-[1_1_360px] border-b border-line">
             {t.factRows.map(([k, v]) => (
               <div key={k} className="flex flex-wrap gap-x-6 gap-y-0.5 border-t border-line py-3">
                 <dt className="flex-[0_0_140px] text-[15px] text-faint">{k}</dt>
@@ -147,8 +165,8 @@ export function PressPage({ locale }: { locale: Locale }) {
               </div>
             ))}
             <div className="flex flex-wrap gap-x-6 gap-y-0.5 border-t border-line py-3">
-              <dt className="flex-[0_0_140px] text-[15px] text-faint">Social</dt>
-              <dd className="m-0 text-[16px]">{SOCIAL.map((x, i) => <span key={x.name}>{i ? " · " : ""}<TextLink href={x.href}>{x.name}</TextLink></span>)}</dd>
+              <dt className="flex-[0_0_140px] text-[15px] text-faint">{vi ? "Mạng xã hội" : "Social"}</dt>
+              <dd className="m-0 text-[16px]">{SOCIAL.map((x, i) => <span key={x.name}>{i ? " · " : ""}<TextLink className="inline-flex min-h-11 items-center" href={x.href}>{x.name}</TextLink></span>)}</dd>
             </div>
           </dl>
           <div className="flex min-w-0 flex-[1.3_1_420px] flex-col gap-4">
@@ -157,12 +175,12 @@ export function PressPage({ locale }: { locale: Locale }) {
             <h2 className={`${T.h3} mt-2`}>{t.history}</h2>
             <p className={T.body}>{t.historyText}</p>
             <h2 className={`${T.h3} mt-2`}>{t.founder}</h2>
-            <div className="flex items-center gap-[18px]">
+            <div className="flex flex-wrap items-center gap-[18px]">
               {FOUNDER_PHOTO
                 // eslint-disable-next-line @next/next/no-img-element
-                ? <img src={asset(FOUNDER_PHOTO)} alt="Bill (Trương Ngọc Châu), founder of Bill The Dev" className="h-24 w-24 flex-none rounded-2xl bg-raise object-cover object-top" />
-                : <FoxMedallion className="w-24 flex-none" />}
-              <p className={T.body}>{t.founderText} <TextLink href={SITE.portfolio}>billthedev.com</TextLink></p>
+                ? <img src={asset(FOUNDER_PHOTO)} alt={COPY[locale].studio.photo} className="h-24 w-24 flex-none rounded-2xl bg-raise object-cover object-top" />
+                : <FoxMedallion label={vi ? "Chú cáo đeo kính đen của Bill The Dev" : undefined} className="w-24 flex-none" />}
+              <p className={`${T.body} min-w-0 flex-[1_1_220px]`}>{t.founderText} <TextLink href={SITE.portfolio}>billthedev.com</TextLink>.</p>
             </div>
           </div>
         </Container>
@@ -176,7 +194,7 @@ export function PressPage({ locale }: { locale: Locale }) {
             { label: t.markBlack, src: "/press/fox-mark-black.svg", bg: "bg-paper", fit: "w-[38%]", file: "SVG" },
           ]} />
           <AssetGroup title={t.icons} items={GAMES.map((g) => (
-            { label: g.name, src: g.platform === "web" ? `/press/${g.slug}-icon.jpg` : `/press/${g.slug}-icon.png`, bg: "bg-card", fit: "w-[42%] rounded-[22%]", file: g.platform === "android" ? "PNG 1024" : g.platform === "quest" ? "PNG 512" : "JPG 256" }))} />
+            { label: gameName(g, locale), src: g.icon, bg: "bg-card", fit: "w-[42%] rounded-[22%]", file: g.icon.endsWith(".jpg") ? "JPG" : "PNG" }))} />
         </Container>
         <Container className="flex flex-col gap-3 pb-24">
           <h2 className={T.h2}>{t.games}</h2>
@@ -185,8 +203,17 @@ export function PressPage({ locale }: { locale: Locale }) {
               <div key={g.slug} className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line py-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={asset(webp(g.icon))} alt="" className="h-14 w-14 flex-none rounded-[14px]" />
-                <span className="flex min-w-0 flex-[1_1_180px] flex-col"><b className="text-[22px] font-black leading-tight">{g.name}</b><span className="text-[14px] text-muted">{g.genre[locale]} · {platformName(g)}</span></span>
-                <span className="flex flex-wrap gap-x-5 gap-y-2 text-[15px]">{files(g).map(([label, to]) => <TextLink key={label} href={to}>{label}</TextLink>)}</span>
+                <span className="flex min-w-0 flex-[1_1_180px] flex-col"><b className="text-[22px] font-black leading-tight">{gameName(g, locale)}</b><span className="text-[14px] text-muted">{platformName(g, locale)} · {COPY[locale].games[g.status]}</span></span>
+                <div className="flex flex-wrap items-center gap-x-5 text-[15px]">
+                  <TextLink className="inline-flex min-h-11 items-center" href={asset(href(locale, `/games/${g.slug}/`))}>{g.video || g.trailerFile ? "Video" : COPY[locale].games.details}</TextLink>
+                  <TextLink className="inline-flex min-h-11 items-center" href={asset(g.keyArt)} download>{t.art}</TextLink>
+                  <details>
+                    <summary className="min-h-11 cursor-pointer py-3 font-bold">{t.shots}</summary>
+                    <div className="flex max-w-[280px] flex-wrap">
+                      {g.media.map((src, i) => <a key={src} href={asset(src)} download aria-label={`${t.shots} · ${gameName(g, locale)} · ${i + 1}`} className="grid h-11 w-11 place-items-center underline">{i + 1}</a>)}
+                    </div>
+                  </details>
+                </div>
               </div>
             ))}
           </div>

@@ -1,6 +1,8 @@
 ---
 title: "Bill The Dev opens its studio website"
 dek: "The one-man studio from Ho Chi Minh City now has one home for its games, its client work and its news."
+titleVi: "Mình gom các game về cùng một chỗ"
+dekVi: "Mỗi game giờ có một trang riêng để bạn xem cách chơi, tìm nút tải hoặc mở game ngay trên trình duyệt."
 date: "2026-10-16"
 category: "Announcements"
 cover: "/img/news/studio-website.jpg"
@@ -10,9 +12,9 @@ games: []
 draft: false
 ---
 
-Bill The Dev, a one-man game studio from Ho Chi Minh City, Vietnam, opened its website at billthedevstudio.com today. The site brings together the studio's four games, its services for clients and its news, in English and Vietnamese.
+Bill The Dev, a one-man game studio from Ho Chi Minh City, Vietnam, opened its website at billthedevstudio.com. The site brings together the studio's games, its services for clients and its news, in English and Vietnamese.
 
-Each game has its own page with a trailer and screenshots. Slam Cards plays in the browser; the three Android games are in testing on Google Play, and their store links go live when testing ends. A services section explains the client work the studio takes on, from Unity games and VR to websites, AI assistants and shader work, and how a project runs from the first call to the handover.
+Each game has its own page with screenshots and, where available, a video. Flip Flop Slam is no longer online. The three original Android games are now available on Google Play. A services section explains the client work the studio takes on, from Unity games and VR to websites, AI assistants and shader work, and how a project runs from the first call to the handover.
 
 Visitors can also ask Lucy, the studio's AI assistant. She answers questions about the games, the services and the founder from the studio's own notes, in the language the question is asked in.
 
@@ -47,3 +49,15 @@ The akaVerse team brought its VR work to NVIDIA AI Summit 2024 in Japan, where N
 Each of these was a team effort, and Bill The Dev now brings that experience to its own games and to its clients.
 
 The privacy policy of each game keeps its existing address, so nothing changes for players. More languages are planned.
+
+<!-- vi -->
+
+Mình mở trang [Bill The Dev Studio](/vi/) để bạn có thể tìm game theo tên hoặc nhìn ảnh mà nhận ra trò bạn vừa xem trong video. Bạn cũng có thể đổi qua lại giữa tiếng Việt và tiếng Anh ngay trên trang đang đọc.
+
+Nếu muốn hỏi về một game, bạn có thể bấm vào Lucy ở góc màn hình. Còn nếu đang tìm người cùng làm dự án thì bạn ghé qua [trang hợp tác](/vi/services/) để xem mình nhận những việc gì nhé.
+
+## Vì sao mình mở studio?
+
+Trước đây mình thường chỉ làm một phần trong game của người khác. Chẳng hạn, trong Shmackle thì mình làm chiếc máy tính bảng mà bạn dùng trong game, còn trong Applaydu thì mình cùng nhóm làm hai trò nhỏ là Treasure Toss và Animalody.
+
+Mình muốn thử tự làm trọn một game từ lúc mới nghĩ ra cách chơi cho đến khi bạn có thể mở lên chơi, nên mình mở Bill The Dev Studio. Nếu bạn muốn hỏi thêm về chuyện làm game thì [gửi câu hỏi cho mình ở đây nhé](/ask/).

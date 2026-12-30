@@ -12,6 +12,7 @@ const nunito = Nunito({ subsets: ["latin", "vietnamese"], variable: "--font-nuni
 export function Shell({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
     <html lang={locale} className={nunito.variable} suppressHydrationWarning>
+      {/* eslint-disable-next-line @next/next/no-head-element -- App Router root, before the first paint */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: LITE_SCRIPT }} />
         <meta name="google-adsense-account" content="ca-pub-6751218490710547" />

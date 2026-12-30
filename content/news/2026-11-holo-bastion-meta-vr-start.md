@@ -1,6 +1,8 @@
 ---
 title: "Holo Bastion: a hands-only tower defense on your real table"
-dek: "Bill The Dev's first mixed reality game for Meta Quest is in the Meta VR Start Developer Competition 2026."
+dek: "Bill The Dev entered its first mixed reality game for Meta Quest in the Meta VR Start Developer Competition 2026."
+titleVi: "Mình đưa cả hòn đảo lên bàn trong Holo Bastion"
+dekVi: "Bạn có thể nhấc một khẩu pháo bằng hai ngón tay rồi đặt nó ngay bên đường mà đàn quái sắp đi qua."
 date: "2026-11-17"
 category: "Games"
 cover: "/img/games/holo-bastion/feature.jpg"
@@ -40,7 +42,38 @@ Release: Coming soon on Meta Quest
 
 ## What's next
 
-The competition's judges play the game on Meta Quest 3 and 3S over the coming weeks, and the winners are announced around 11 December 2026. In the meantime the studio is polishing the game's sound and working toward a release on the Meta Horizon Store, with more sectors and enemy families to come. The trailer is on the studio's [YouTube channel](https://youtu.be/1U1WmmL50uo).
+At the time of entry, the studio was polishing the game’s sound and planning more sectors and enemy families for a release on the Meta Horizon Store. The trailer is on the studio's [YouTube channel](https://youtu.be/1U1WmmL50uo).
 
 :::game holo-bastion
 :::
+
+<!-- vi -->
+
+Khi đeo kính Meta Quest để chơi Holo Bastion, bạn vẫn nhìn thấy căn phòng của mình. Có điều trên mặt bàn bây giờ có thêm một hòn đảo với những con đường dẫn vào căn cứ ở giữa.
+
+Đây là game thực tế hỗn hợp đầu tiên mình làm cho Meta Quest và cũng là game mình gửi tham dự Meta VR Start Developer Competition 2026.
+
+Kính sẽ tự tìm mặt bàn. Nếu chỗ bạn đang ngồi không có bàn thì bạn đặt lòng bàn tay lên một mặt phẳng khác để chọn chỗ cho hòn đảo.
+
+## Đặt pháo bằng tay
+
+Mình làm Holo Bastion để bạn có thể chơi bằng tay từ lúc chọn chế độ chơi cho đến khi gặp trùm cuối. Khi quái bắt đầu kéo ra từ những khe nứt ở rìa đảo, bạn chụm hai ngón tay để lấy thẻ pháo từ khay rồi thả vào vị trí bên đường.
+
+Muốn nâng cấp khẩu pháo vừa đặt thì bạn lấy thêm một khẩu giống nó rồi chồng lên trên. Bạn có thể làm như vậy cho đến khi pháo lên cấp 4.
+
+## Nếu quái đã đi qua chỗ đặt pháo thì sao?
+
+Bạn còn có thể lấy một quả cầu trong khay rồi dùng tay để tung chiêu. Chẳng hạn, khi bạn đẩy lòng bàn tay về phía trước thì lửa sẽ tràn ra đường. Còn nếu bạn ghép hai tay thành khung thì có thể dùng tia Prism quét dọc đường đi của quái.
+
+Giữa trận, thời tiết có thể thay đổi và cả hòn đảo sẽ phủ băng. Gần cuối trận bạn còn phải đối phó với Brood Mother.
+
+:::gallery wide
+/img/games/holo-bastion/shot1.jpg
+/img/games/holo-bastion/shot2.jpg
+/img/games/holo-bastion/shot3.jpg
+/img/games/holo-bastion/shot4.jpg
+/img/games/holo-bastion/shot5.jpg
+/img/games/holo-bastion/shot6.jpg
+:::
+
+Nếu muốn nhìn hòn đảo giữa khoảng không thay vì trên bàn, bạn có thể chuyển sang chế độ Full Dive. Mình đang làm Holo Bastion cho Meta Quest 3 và 3S, bạn có thể ngồi hoặc đứng chơi đều được.
