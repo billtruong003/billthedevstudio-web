@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 const en = {
   langName: "English",
   pages: {
-    games: { title: "Games by Bill The Dev", lede: "Free games from a one-man studio in Ho Chi Minh City: three puzzle games for Android, Duck Drip on the way, Flip Flop Slam, a party game you play in the browser with friends, and Holo Bastion, a hands-only mixed reality game for Meta Quest.", meta: "All Bill The Dev games: Meh Merge, Nah Blocks and Bruh Arrows for Android, Duck Drip, the browser party game Flip Flop Slam (Dép Lào Tuổi Thơ), and Holo Bastion for Meta Quest." },
+    games: { title: "Games by Bill The Dev", lede: "Free games from a one-man studio in Ho Chi Minh City: three puzzle games for Android, Duck Drip on the way, and Holo Bastion, a hands-only mixed reality game for Meta Quest.", meta: "All Bill The Dev games: Meh Merge, Nah Blocks and Bruh Arrows for Android, Duck Drip, and Holo Bastion for Meta Quest." },
     about: { title: "About Bill The Dev", lede: "Bill The Dev is a one-man game studio in Ho Chi Minh City, Vietnam. Bill (Trương Ngọc Châu) designs, codes, draws and ships every game himself, and builds Unity, web and AI projects for other studios.", meta: "Bill The Dev is a one-man indie game studio in Ho Chi Minh City, Vietnam, run by Bill (Trương Ngọc Châu): its story, its games and how it works." },
     contact: { title: "Contact Bill The Dev", lede: "For games, press, partnerships or client work, write to the studio. Bill answers himself, usually within a day.", meta: "Contact Bill The Dev, an indie game studio in Ho Chi Minh City: email, Zalo, Messenger, LinkedIn, Discord and Telegram." },
   },
@@ -30,8 +30,8 @@ const en = {
     ] as [string, string, string][],
   },
   games: {
-    title: "The games", heading: ["Four games out.", "Holo Bastion is next."], lede: "All free. Meh Merge, Nah Blocks and Bruh Arrows are out on Google Play, Flip Flop Slam plays in your browser today, and Holo Bastion, a hands-only mixed reality game for Meta Quest, is coming soon.",
-    testing: "In testing", live: "On Google Play", soon: "Coming soon", workbench: "One more is being built now. It gets a page here the day it is ready to play.", note: "Android and web · free to play", details: "Details", play: "Play in the browser", playShort: "Play now", quest: "Coming soon on Meta Quest", questShort: "Coming soon",
+    title: "The games", heading: ["Three games out.", "Holo Bastion is next."], lede: "All free. Meh Merge, Nah Blocks and Bruh Arrows are out on Google Play, and Holo Bastion, a hands-only mixed reality game for Meta Quest, is coming soon.",
+    testing: "In testing", live: "On Google Play", soon: "Coming soon", dropped: "Dropped", workbench: "One more is being built now. It gets a page here the day it is ready to play.", note: "Android and web · free to play", details: "Details", play: "Play in the browser", playShort: "Play now", quest: "Coming soon on Meta Quest", questShort: "Coming soon",
     collabKicker: "Collaborations", collabBy: "a HIT Studio game",
     collabText: "Bill The Dev built feature and gameplay systems for HIT Studio's strategy game.", collabCta: "Play it in the arcade",
   },
@@ -45,7 +45,7 @@ const en = {
       ["Unity games & XR", "Mobile games end to end, gameplay systems, multiplayer and VR for Meta Quest.",
         ["Mobile games with ads, in-app purchases and analytics", "Gameplay systems in C#", "Multiplayer with Photon Fusion", "Meta Quest and VR interaction"], "Meh Merge · Nah Blocks · Bruh Arrows · Shmackle VR"],
       ["Web, apps & backend", "Sites, web games and the servers behind them.",
-        ["Next.js and React sites", "Multiplayer web games", "APIs, servers and leaderboards", "Unity WebGL on your site"], "Flip Flop Slam · this website"],
+        ["Next.js and React sites", "Multiplayer web games", "APIs, servers and leaderboards", "Unity WebGL on your site"], "This website"],
       ["AI chatbots & automation", "Assistants that know your product, and pipelines that take repetitive work away.",
         ["Chat assistants like L.U.C.Y, on low-cost models", "Discord and Telegram bots", "Content and asset pipelines", "Integrations between your tools"], "L.U.C.Y, on this site"],
       ["Shaders, tech art & performance", "Your game drops frames or looks flat. I find out why and fix it.",
@@ -79,7 +79,7 @@ const en = {
   lang: { title: "Language", soon: "soon", gamesNote: "The games themselves are in English and Tiếng Việt." },
   lucy: { ask: "Ask L.U.C.Y", role: "Studio guide", hello: "Hi, I'm L.U.C.Y. Ask me about the games, hiring the studio for a game, web or AI project, or a collab.",
           placeholder: "Ask about the studio", send: "Send", busy: `L.U.C.Y is busy right now. Write to ${SITE.email}.`, error: `L.U.C.Y can't answer right now. Write to ${SITE.email}.`,
-          chips: ["Is Meh Merge on iPhone?", "What can I hire Bill for?", "How do I play Flip Flop Slam?"],
+          chips: ["Is Meh Merge on iPhone?", "What can I hire Bill for?", "Where can I get Nah Blocks?"],
           leave: { open: "Leave a message for Bill", title: "Send to Bill", name: "Your name", contact: "Email, Zalo or Telegram", message: "What do you have in mind?",
                    send: "Send to Bill", sending: "Sending…", back: "Back to chat", note: "L.U.C.Y passes your message, your contact and this chat to Bill. Nothing else.",
                    sent: "Sent. Bill reads every message and will get back to you at", failed: `That didn't go through. Your message is still here; try again or email ${SITE.email}.`,
@@ -90,11 +90,11 @@ const en = {
   press: { kicker: "Press kit", title: "Bill The Dev, for press and partners", sub: "Facts, logos, key art, screenshots and trailers. Free to use when you write about the studio or its games.",
            all: "Email for press materials", facts: "Fact sheet", about: "About the studio", history: "History", historyText: "Bill spent his first years in games building parts of other studios' games: Applaydu at Gameloft, Animal Push Royale at FPT IS, Shmackle VR at CurlyBlue. In 2026 he started Bill The Dev to ship games of his own, end to end, and to build for clients the same way.",
            founder: "Founder", founderText: "Trương Ngọc Châu (Bill), founder and the whole team. Making games for 5+ years, including at Gameloft, FPT IS and CurlyBlue (Shmackle VR).",
-           aboutText: "Bill The Dev is a one-man game studio in Ho Chi Minh City, Vietnam: Bill designs, codes, draws and runs every game, servers and analytics included. The studio also takes outsourcing work in Unity, web, AI and tech art. Its puzzle games Meh Merge, Nah Blocks and Bruh Arrows are out on Google Play, Duck Drip is coming soon, Flip Flop Slam, a Vietnamese schoolyard game made for the browser, is in open beta, and Holo Bastion, a hands-only mixed reality tower defense for Meta Quest, is in the Meta VR Start Developer Competition 2026.",
+           aboutText: "Bill The Dev is a one-man game studio in Ho Chi Minh City, Vietnam: Bill designs, codes, draws and runs every game, servers and analytics included. The studio also takes outsourcing work in Unity, web, AI and tech art. Its puzzle games Meh Merge, Nah Blocks and Bruh Arrows are out on Google Play, Duck Drip is coming soon, and Holo Bastion, a hands-only mixed reality tower defense for Meta Quest, is in the Meta VR Start Developer Competition 2026.",
            games: "Games", trailer: "Trailer on YouTube", shots: "Screenshots (.zip)", art: "Icon and key art (.zip)", logos: "Logos and icons", foxDark: "Fox mark, on dark", foxLight: "Fox mark, on light",
            wordmark: "Wordmark, Bill The Dev", toMake: "Still to make", icons: "Game icons", studioLogos: "Studio logo", logoDark: "Logo, on dark", logoLight: "Logo, on light", markColour: "Fox mark", markWhite: "Fox mark, white", markBlack: "Fox mark, black", youtube: "Trailers on the studio's YouTube", need: "Need something that isn't here?", needSub: "Interviews, review builds, other sizes: write to the studio.",
            factRows: [["Developer", "Bill The Dev, a one-man studio"], ["Based in", "Ho Chi Minh City, Vietnam"], ["Founded", "2026"], ["Founder", "Trương Ngọc Châu (Bill), Unity engineer"],
-                      ["Platforms", "Android (Google Play), web"], ["Games", "Meh Merge, Nah Blocks, Bruh Arrows, Flip Flop Slam"], ["Services", "Unity games and XR, web and backend, AI chatbots, tech art"],
+                      ["Platforms", "Android (Google Play), web"], ["Games", "Meh Merge, Nah Blocks, Bruh Arrows"], ["Services", "Unity games and XR, web and backend, AI chatbots, tech art"],
                       ["Press contact", SITE.email]] as [string, string][] },
   news: { kicker: "Newsroom", title: "News from the studio", sub: "Launches, games, partnerships and what Bill The Dev is working on. Tutorials and devlogs live on",
           meta: "News from Bill The Dev, an indie game studio in Ho Chi Minh City: game launches, partnerships and studio updates.", all: "All",
@@ -105,11 +105,11 @@ const en = {
           ctaPressTitle: "Writing about the studio?", ctaPressText: "Facts, logos, key art and trailers are in the press kit.",
           pressTitle: "Writing about the studio?", pressText: "Facts, logos, key art and trailers are in the press kit. Bill answers press questions by email.",
           inStory: "In this story", role: "Founder", aboutTitle: "About Bill The Dev",
-          aboutText: "Bill The Dev is a one-man game studio from Ho Chi Minh City, Vietnam, founded by Trương Ngọc Châu (Bill). It makes casual games for Android and the web, including Meh Merge, Nah Blocks, Bruh Arrows and Flip Flop Slam, and builds games, web and AI projects for clients.",
+          aboutText: "Bill The Dev is a one-man game studio from Ho Chi Minh City, Vietnam, founded by Trương Ngọc Châu (Bill). It makes casual games for Android and the web, including Meh Merge, Nah Blocks and Bruh Arrows, and builds games, web and AI projects for clients.",
           pressLine: "Press:",
           blocksTitle: "News blocks", blocksSub: "How a story is written, and the few blocks its body can use. The page adds the byline, the games, About Bill The Dev and more news by itself. Stories live in content/news/*.md." },
   notFound: { title: "This page took the shades off.", body: "It isn't here. The games are:", home: "Back to the home page" },
-  meta: { title: "Bill The Dev · one-man game studio", description: "Shades on. Ship it. Bill The Dev is a one-man game studio from Vietnam: Meh Merge, Nah Blocks, Bruh Arrows, Flip Flop Slam, and Unity, web and AI work for clients." },
+  meta: { title: "Bill The Dev · one-man game studio", description: "Shades on. Ship it. Bill The Dev is a one-man game studio from Vietnam: Meh Merge, Nah Blocks, Bruh Arrows, and Unity, web and AI work for clients." },
 };
 
 export type Copy = typeof en;
@@ -117,7 +117,7 @@ export type Copy = typeof en;
 const vi: Copy = {
   langName: "Tiếng Việt",
   pages: {
-    games: { title: "Game của Bill The Dev", lede: "Game miễn phí của một studio một người ở TP. Hồ Chí Minh: ba game puzzle trên Android, Duck Drip sắp ra, Flip Flop Slam (Dép Lào Tuổi Thơ), game nhóm chơi ngay trên trình duyệt với bạn bè, và Holo Bastion, game thực tế hỗn hợp chơi bằng tay không trên Meta Quest.", meta: "Tất cả game của Bill The Dev: Meh Merge, Nah Blocks, Bruh Arrows trên Android, Duck Drip, game nhóm trên trình duyệt Dép Lào Tuổi Thơ (Flip Flop Slam), và Holo Bastion trên Meta Quest." },
+    games: { title: "Game của Bill The Dev", lede: "Game miễn phí của một studio một người ở TP. Hồ Chí Minh: ba game puzzle trên Android, Duck Drip sắp ra, và Holo Bastion, game thực tế hỗn hợp chơi bằng tay không trên Meta Quest.", meta: "Tất cả game của Bill The Dev: Meh Merge, Nah Blocks, Bruh Arrows trên Android, Duck Drip, và Holo Bastion trên Meta Quest." },
     about: { title: "Về Bill The Dev", lede: "Bill The Dev là studio game một người ở TP. Hồ Chí Minh. Bill (Trương Ngọc Châu) tự thiết kế, lập trình, vẽ và phát hành từng game, và nhận làm dự án Unity, web, AI cho các studio khác.", meta: "Bill The Dev là studio game indie một người ở TP. Hồ Chí Minh do Bill (Trương Ngọc Châu) làm: câu chuyện, các game và cách studio làm việc." },
     contact: { title: "Liên hệ Bill The Dev", lede: "Về game, báo chí, hợp tác hay dự án thuê làm, cứ nhắn cho studio. Bill tự trả lời, thường trong một ngày.", meta: "Liên hệ Bill The Dev, studio game indie ở TP. Hồ Chí Minh: email, Zalo, Messenger, LinkedIn, Discord và Telegram." },
   },
@@ -142,8 +142,8 @@ const vi: Copy = {
     ],
   },
   games: {
-    title: "Các game", heading: ["Bốn game đã ra.", "Tiếp theo: Holo Bastion."], lede: "Đều miễn phí. Meh Merge, Nah Blocks và Bruh Arrows đã có trên Google Play, Flip Flop Slam (Dép Lào Tuổi Thơ) chơi được ngay trên trình duyệt, và Holo Bastion, game thực tế hỗn hợp chơi bằng tay không trên Meta Quest, sắp ra mắt.",
-    testing: "Đang thử", live: "Đã lên Play", soon: "Sắp ra mắt", workbench: "Một game nữa đang được làm. Chơi được là có trang ở đây ngay hôm đó.", note: "Android và web · chơi miễn phí", details: "Chi tiết", play: "Chơi trên trình duyệt", playShort: "Chơi ngay", quest: "Sắp có trên Meta Quest", questShort: "Sắp ra mắt",
+    title: "Các game", heading: ["Ba game đã ra.", "Tiếp theo: Holo Bastion."], lede: "Đều miễn phí. Meh Merge, Nah Blocks và Bruh Arrows đã có trên Google Play, và Holo Bastion, game thực tế hỗn hợp chơi bằng tay không trên Meta Quest, sắp ra mắt.",
+    testing: "Đang thử", live: "Đã lên Play", soon: "Sắp ra mắt", dropped: "Đã dừng", workbench: "Một game nữa đang được làm. Chơi được là có trang ở đây ngay hôm đó.", note: "Android và web · chơi miễn phí", details: "Chi tiết", play: "Chơi trên trình duyệt", playShort: "Chơi ngay", quest: "Sắp có trên Meta Quest", questShort: "Sắp ra mắt",
     collabKicker: "Hợp tác", collabBy: "game của HIT Studio",
     collabText: "Bill The Dev làm hệ thống tính năng và gameplay cho game chiến thuật của HIT Studio.", collabCta: "Chơi trong arcade",
   },
@@ -157,7 +157,7 @@ const vi: Copy = {
       ["Game Unity & XR", "Game mobile trọn gói, hệ thống gameplay, multiplayer và VR cho Meta Quest.",
         ["Game mobile có quảng cáo, mua trong app và analytics", "Hệ thống gameplay bằng C#", "Multiplayer với Photon Fusion", "Tương tác VR trên Meta Quest"], "Meh Merge · Nah Blocks · Bruh Arrows · Shmackle VR"],
       ["Web, app & backend", "Website, game web và server phía sau.",
-        ["Website Next.js và React", "Game web nhiều người chơi", "API, server và bảng xếp hạng", "Unity WebGL trên web của bạn"], "Flip Flop Slam · chính website này"],
+        ["Website Next.js và React", "Game web nhiều người chơi", "API, server và bảng xếp hạng", "Unity WebGL trên web của bạn"], "Chính website này"],
       ["AI chatbot & tự động hoá", "Trợ lý hiểu sản phẩm của bạn, và quy trình bớt việc lặp lại.",
         ["Trợ lý chat như L.U.C.Y, chạy model giá rẻ", "Bot Discord và Telegram", "Quy trình nội dung và asset", "Kết nối các công cụ bạn đang dùng"], "L.U.C.Y, ngay trên web này"],
       ["Shader, tech art & tối ưu", "Game tụt khung hình hay nhìn phẳng? Mình tìm ra lý do và sửa.",
@@ -191,7 +191,7 @@ const vi: Copy = {
   lang: { title: "Ngôn ngữ", soon: "sắp có", gamesNote: "Bản thân các game có English và Tiếng Việt." },
   lucy: { ask: "Hỏi L.U.C.Y", role: "Hướng dẫn viên", hello: "Chào bạn, mình là L.U.C.Y. Hỏi mình về game, về việc thuê studio làm game, web hay AI, hoặc hợp tác nhé.",
           placeholder: "Hỏi về studio", send: "Gửi", busy: `L.U.C.Y đang bận. Bạn viết cho ${SITE.email} nhé.`, error: `L.U.C.Y chưa trả lời được. Bạn viết cho ${SITE.email} nhé.`,
-          chips: ["Meh Merge có trên iPhone không?", "Thuê Bill làm được gì?", "Chơi Dép Lào Tuổi Thơ thế nào?"],
+          chips: ["Meh Merge có trên iPhone không?", "Thuê Bill làm được gì?", "Tải Nah Blocks ở đâu?"],
           leave: { open: "Để lại lời nhắn cho sếp Bill", title: "Gửi cho sếp Bill", name: "Tên của anh/chị", contact: "Email, Zalo hoặc Telegram", message: "Anh/chị đang cần gì?",
                    send: "Gửi cho sếp Bill", sending: "Đang gửi…", back: "Quay lại chat", note: "L.U.C.Y chuyển lời nhắn, cách liên hệ và đoạn chat này cho sếp Bill. Không gì khác.",
                    sent: "Đã gửi. Sếp Bill đọc mọi lời nhắn và sẽ liên hệ lại qua", failed: `Chưa gửi được. Lời nhắn vẫn còn đây, anh/chị thử lại hoặc email cho ${SITE.email} giúp em nhé.`,
@@ -212,11 +212,11 @@ const vi: Copy = {
           ctaPressTitle: "Viết về studio?", ctaPressText: "Thông tin, logo, key art và trailer có trong press kit.",
           pressTitle: "Viết về studio?", pressText: "Thông tin, logo, key art và trailer có trong press kit. Bill trả lời báo chí qua email.",
           inStory: "Game trong bài", role: "Founder", aboutTitle: "Về Bill The Dev",
-          aboutText: "Bill The Dev là studio game một người ở TP. Hồ Chí Minh, do Trương Ngọc Châu (Bill) sáng lập. Studio làm game casual cho Android và web, như Meh Merge, Nah Blocks, Bruh Arrows và Flip Flop Slam, và nhận làm game, web, AI cho khách.",
+          aboutText: "Bill The Dev là studio game một người ở TP. Hồ Chí Minh, do Trương Ngọc Châu (Bill) sáng lập. Studio làm game casual cho Android và web, như Meh Merge, Nah Blocks và Bruh Arrows, và nhận làm game, web, AI cho khách.",
           pressLine: "Báo chí:",
           blocksTitle: "Khối bài viết", blocksSub: "Cách viết một bài tin và vài khối thân bài được dùng. Trang tự thêm tác giả, game, đoạn Về Bill The Dev và tin khác. Bài nằm trong content/news/*.md." },
   notFound: { title: "Trang này tháo kính rồi.", body: "Không có ở đây. Các game là:", home: "Về trang chủ" },
-  meta: { title: "Bill The Dev · studio game một người", description: "Shades on. Ship it. Bill The Dev là studio game một người ở Việt Nam: Meh Merge, Nah Blocks, Bruh Arrows, Flip Flop Slam, và nhận làm Unity, web, AI." },
+  meta: { title: "Bill The Dev · studio game một người", description: "Shades on. Ship it. Bill The Dev là studio game một người ở Việt Nam: Meh Merge, Nah Blocks, Bruh Arrows, và nhận làm Unity, web, AI." },
 };
 
 export const COPY: Record<Locale, Copy> = { en, vi };

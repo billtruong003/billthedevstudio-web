@@ -34,6 +34,8 @@ export type Game = {
   /** true once the Google Play page is public; until then the badge offers the test by email. */
   storeLive?: boolean;
   playUrl?: string;
+  /** No longer online: the page stays, with a label instead of a play button. */
+  dropped?: boolean;
   privacy?: string;
   info: Record<Locale, [string, string][]>;
 };
@@ -165,16 +167,16 @@ export const GAMES: Game[] = [
     },
   },
   {
-    slug: "slam-cards", name: "Flip Flop Slam", accent: "#C2325F", label: "#F27AA0", onAccent: "#FFFFFF", platform: "web",
-    status: { en: "Web · 2–4 players · Beta", vi: "Web · 2–4 người · Beta" },
+    slug: "slam-cards", name: "Flip Flop Slam", dropped: true, accent: "#C2325F", label: "#F27AA0", onAccent: "#FFFFFF", platform: "web",
+    status: { en: "Web · Dropped", vi: "Web · Đã dừng" },
     genre: { en: "Party game for 2–4", vi: "Game nhóm 2–4 người" },
     tagline: { en: "Slap the flip-flop. Flip the card.", vi: "Dép Lào Tuổi Thơ: đập dép, lật bài." },
-    short: { en: "The schoolyard card-slapping game from Vietnam, now online. Slam your flip-flop on the table, let the gust flip your card, and land it face up on a friend's. Send a link and play in the browser.",
-             vi: "Trò đập hình sân trường, giờ chơi online. Đập dép xuống bàn, gió lật bài của bạn, cho nó đáp ngửa đè lên bài úp của bạn bè là ăn hình. Gửi link là chơi trên trình duyệt." },
+    short: { en: "The schoolyard card-slapping game from Vietnam, made for the browser. Slam your flip-flop on the table, let the gust flip your card, and land it face up on a friend's. The game has been dropped and is no longer online.",
+             vi: "Trò đập hình sân trường làm cho trình duyệt. Đập dép xuống bàn, gió lật bài của bạn, cho nó đáp ngửa đè lên bài úp của bạn bè là ăn hình. Game đã dừng và không còn chơi online được nữa." },
     about: {
-      en: ["The card-slapping game Vietnamese kids played at recess, now online. In Vietnam it is called Dép Lào Tuổi Thơ: the flip-flops of our childhood.",
+      en: ["The card-slapping game Vietnamese kids played at recess, made for the browser. The game has been dropped and is no longer online. In Vietnam it is called Dép Lào Tuổi Thơ: the flip-flops of our childhood.",
            "Slam your flip-flop near your card: the closer the hit, the harder the gust. Push your card toward a friend's, then land it face up on theirs while it lies face down, and the card is yours. Last player standing wins the round."],
-      vi: ["Trò đập hình giờ ra chơi của bao thế hệ học sinh Việt Nam, giờ chơi online với bạn bè.",
+      vi: ["Trò đập hình giờ ra chơi của bao thế hệ học sinh Việt Nam, làm lại cho trình duyệt. Game đã dừng và không còn chơi online được nữa.",
            "Đập dép gần lá bài của mình: đập càng sát thì gió càng mạnh. Đẩy bài lại gần bài bạn, rồi cho nó đáp ngửa đè lên bài bạn đang úp là ăn hình. Ai trụ lại cuối cùng thì thắng ván."],
     },
     features: {
@@ -184,10 +186,9 @@ export const GAMES: Game[] = [
     icon: "/img/games/flip-flop-slam/icon.jpg", keyArt: "/img/games/flip-flop-slam/feature.jpg", keyArtPos: "left",
     media: [1, 2, 3].map((n) => `/img/games/flip-flop-slam/shot${n}.jpg`),
     trailerFile: "/video/flip-flop-slam-trailer.mp4",
-    playUrl: "https://play.billthedevstudio.com/slam-cards/",
     info: {
-      en: [["Platform", "Web browser, phone or computer"], ["Price", "Free"], ["Players", "2–4, online"], ["Also called", "Dép Lào Tuổi Thơ (Vietnam)"], ["Status", "Beta"], ["Developer", "Bill The Dev"]],
-      vi: [["Nền tảng", "Trình duyệt web, điện thoại hoặc máy tính"], ["Giá", "Miễn phí"], ["Người chơi", "2–4, online"], ["Tên tiếng Việt", "Dép Lào Tuổi Thơ"], ["Trạng thái", "Beta"], ["Nhà phát triển", "Bill The Dev"]],
+      en: [["Platform", "Web browser, phone or computer"], ["Price", "Free"], ["Players", "2–4, online"], ["Also called", "Dép Lào Tuổi Thơ (Vietnam)"], ["Status", "Dropped"], ["Developer", "Bill The Dev"]],
+      vi: [["Nền tảng", "Trình duyệt web, điện thoại hoặc máy tính"], ["Giá", "Miễn phí"], ["Người chơi", "2–4, online"], ["Tên tiếng Việt", "Dép Lào Tuổi Thơ"], ["Trạng thái", "Đã dừng"], ["Nhà phát triển", "Bill The Dev"]],
     },
   },
 ];

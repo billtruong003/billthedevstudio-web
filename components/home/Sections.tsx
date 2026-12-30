@@ -6,7 +6,7 @@ import { FollowRow } from "../Social";
 import { asset, href, SITE, webp, type Locale } from "@/lib/site";
 import { Fox } from "../Fox";
 import { CountUp, HeroHand, HeroTitle, ScrollCue } from "../motion";
-import { Button, Container, T, TextLink } from "../ui";
+import { Button, Container, PlayBadge, T, TextLink } from "../ui";
 import { GameLink } from "./GameCard";
 
 const game = (slug: string) => GAMES.find((g) => g.slug === slug)!;
@@ -64,11 +64,11 @@ export function Hero({ locale }: { locale: Locale }) {
   );
 }
 
-/** Flip Flop Slam plays today, so it leads; the Quest and Android games are a list, not a grid of equal cards. */
+/** One game on Google Play leads; the others are a list, not a grid of equal cards, with a dropped game last. */
 export function Games({ locale }: { locale: Locale }) {
   const t = COPY[locale];
-  const slam = game("slam-cards");
-  const android = GAMES.filter((g) => g.platform !== "web");
+  const lead = game("meh-merge");
+  const others = GAMES.filter((g) => g !== lead).sort((a, b) => Number(!!a.dropped) - Number(!!b.dropped));
   return (
     <section id="games" className="scroll-mt-20">
       <Container className="flex flex-col gap-9 pb-[clamp(48px,6vw,96px)] pt-[clamp(40px,5vw,72px)]">
@@ -78,26 +78,26 @@ export function Games({ locale }: { locale: Locale }) {
         </div>
         <div className="flex flex-wrap items-start gap-x-12 gap-y-7">
           <article data-reveal style={nth(1)} className="flex min-w-0 flex-[1.5_1_520px] flex-col gap-[18px]">
-            <GameLink slug={slam.slug} locale={locale} data-tilt className="block overflow-hidden rounded-2xl bg-[#F6EEDB]">
+            <GameLink slug={lead.slug} locale={locale} data-tilt className="block overflow-hidden rounded-2xl bg-[#F6EEDB]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={asset(webp(slam.keyArt))} width={1024} height={500} loading="lazy" alt={`${slam.name} key art`} style={{ objectPosition: slam.keyArtPos }} className="aspect-video w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
+              <img src={asset(webp(lead.keyArt))} width={1024} height={500} loading="lazy" alt={`${lead.name} key art`} style={{ objectPosition: lead.keyArtPos }} className="aspect-[1024/500] w-full object-cover transition-transform duration-300 hover:scale-[1.02]" />
             </GameLink>
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-1.5">
-                <span className="text-[14px] font-bold" style={{ color: slam.label }}>{slam.status[locale]}</span>
+                <span className="text-[14px] font-bold" style={{ color: lead.label }}>{lead.status[locale]}</span>
                 <h3 className="m-0 text-[clamp(34px,3.6vw,46px)] font-black leading-none">
-                  <GameLink slug={slam.slug} locale={locale} className="text-white no-underline hover:text-white">{slam.name}</GameLink>
+                  <GameLink slug={lead.slug} locale={locale} className="text-white no-underline hover:text-white">{lead.name}</GameLink>
                 </h3>
-                <p className={`${T.body} max-w-[46ch]`}>{slam.short[locale]}</p>
+                <p className={`${T.body} max-w-[46ch]`}>{lead.short[locale]}</p>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a href={slam.playUrl} className="inline-flex min-h-[52px] items-center rounded-full px-6 text-[18px] font-black text-white no-underline transition-transform active:scale-[0.97]" style={{ background: slam.accent }}>{t.games.play}</a>
-                <GameLink slug={slam.slug} locale={locale} className="font-bold text-white underline decoration-amber/60 underline-offset-4">{t.games.details}</GameLink>
+                <PlayBadge pkg={lead.playPackage!} live={lead.storeLive} name={lead.name} height={52} />
+                <GameLink slug={lead.slug} locale={locale} className="font-bold text-white underline decoration-amber/60 underline-offset-4">{t.games.details}</GameLink>
               </div>
             </div>
           </article>
           <div className="flex min-w-0 flex-[1_1_360px] flex-col">
-            {android.map((g, i) => (
+            {others.map((g, i) => (
               <GameLink key={g.slug} slug={g.slug} locale={locale} data-reveal style={nth(i + 2)} className="group relative flex items-center gap-[18px] border-t border-line py-[18px] text-white no-underline">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={asset(webp(g.icon))} alt="" width={72} height={72} loading="lazy" className="h-[72px] w-[72px] flex-none rounded-[18px] transition-transform duration-200 group-hover:-rotate-3 group-hover:scale-105" />
@@ -110,11 +110,11 @@ export function Games({ locale }: { locale: Locale }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {g.media.slice(0, 3).map((m) => <img key={m} src={asset(webp(m, true))} alt="" loading="lazy" />)}
                 </span>
-                <span className="row-status flex-none text-[14px] font-bold text-label">{g.soon ? t.games.soon : g.storeLive ? t.games.live : t.games.testing}</span>
+                <span className="row-status flex-none text-[14px] font-bold text-label">{g.dropped ? t.games.dropped : g.soon ? t.games.soon : g.storeLive ? t.games.live : t.games.testing}</span>
               </GameLink>
             ))}
-            <p data-reveal style={nth(android.length + 2)} className="m-0 border-t border-line pt-[18px] text-[15px] leading-normal text-muted">{t.games.workbench}</p>
-            <a href={COLLAB.href} data-reveal style={nth(android.length + 3)} className="mt-5 flex items-center gap-4 rounded-xl bg-card p-3 text-white no-underline hover:bg-raise hover:text-white">
+            <p data-reveal style={nth(others.length + 2)} className="m-0 border-t border-line pt-[18px] text-[15px] leading-normal text-muted">{t.games.workbench}</p>
+            <a href={COLLAB.href} data-reveal style={nth(others.length + 3)} className="mt-5 flex items-center gap-4 rounded-xl bg-card p-3 text-white no-underline hover:bg-raise hover:text-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={asset(webp(COLLAB.image))} width={96} height={56} loading="lazy" alt={COLLAB.name} className="h-14 w-24 flex-none rounded-lg object-cover" />
               <span className="flex min-w-0 flex-col"><b className="text-[17px]">{COLLAB.name} <span className="font-normal text-muted">· {t.games.collabBy}</span></b>

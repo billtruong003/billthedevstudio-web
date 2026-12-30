@@ -41,7 +41,8 @@ export function GameCard({ game, locale }: { game: Game; locale: Locale }) {
         <h3 className="m-0 text-[30px] font-extrabold leading-[1.1]"><GameLink slug={game.slug} locale={locale} className="text-white no-underline">{game.name}</GameLink></h3>
         <p className="m-0 mb-3 flex-1 text-[18px] leading-snug text-muted">{game.short[locale]}</p>
         <div className="flex flex-wrap gap-2.5">
-          {game.platform === "quest" ? <span className="inline-flex min-h-[48px] items-center rounded-full border-2 px-6 text-[17px] font-extrabold" style={{ borderColor: game.accent, color: game.label }}>{t.games.quest}</span>
+          {game.dropped ? <span className="inline-flex min-h-[48px] items-center rounded-full border-2 border-line2 px-6 text-[17px] font-extrabold text-muted">{t.games.dropped}</span>
+            : game.platform === "quest" ? <span className="inline-flex min-h-[48px] items-center rounded-full border-2 px-6 text-[17px] font-extrabold" style={{ borderColor: game.accent, color: game.label }}>{t.games.quest}</span>
             : game.playPackage ? <PlayBadge pkg={game.playPackage} live={game.storeLive} name={game.name} height={48} />
             : <a href={game.playUrl} className="inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-[17px] font-extrabold no-underline" style={{ background: game.accent, color: game.onAccent }}><Icon name="play" size={14} stroke={0} className="fill-current" />{t.games.play}</a>}
           <GameLink slug={game.slug} locale={locale} className="inline-flex min-h-[48px] items-center rounded-full border-2 border-white px-6 text-[17px] font-extrabold text-white no-underline hover:bg-white/10">{t.games.details}</GameLink>

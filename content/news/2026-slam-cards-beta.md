@@ -10,6 +10,8 @@ games: ["slam-cards"]
 draft: false
 ---
 
+Update, 30 December 2026: Flip Flop Slam has been dropped and is no longer online. The story below is from the time of the beta.
+
 Bill The Dev has opened the beta of Flip Flop Slam (Dép Lào Tuổi Thơ in Vietnam), an online version of a schoolyard game many people in Vietnam grew up with. It is free and plays in the browser at play.billthedevstudio.com/slam-cards, on phones and computers, with nothing to install.
 
 Each player puts a card on the table and takes turns slapping the table. The gust of the slap flips their card; landing it on a friend's card wins that card. One player makes a room and sends the link, and 2 to 4 players can join from their own browser.

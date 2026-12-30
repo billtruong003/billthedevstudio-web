@@ -14,6 +14,8 @@ type Props = { game: Game; locale: Locale; mode: "modal" | "page"; onSelect?: (s
 
 function Cta({ game, locale, height = 54, short }: { game: Game; locale: Locale; height?: number; short?: boolean }) {
   const t = COPY[locale];
+  if (game.dropped)
+    return <span className="inline-flex items-center rounded-full border-2 border-line2 px-6 text-[17px] font-black text-muted" style={{ minHeight: height }}>{t.games.dropped}</span>;
   if (game.platform === "quest")
     return <span className="inline-flex items-center rounded-full border-2 px-6 text-[17px] font-black" style={{ borderColor: game.accent, color: game.label, minHeight: height }}>{short ? t.games.questShort : t.games.quest}</span>;
   return game.playPackage

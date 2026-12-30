@@ -40,7 +40,8 @@ export function GameCard({ slug, locale }: { slug: string; locale: Locale }) {
         <span className="text-[16px] text-muted">{g.tagline[locale]}</span>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {g.platform === "quest" ? <span className="inline-flex min-h-[46px] items-center rounded-full border-2 px-5 text-[16px] font-extrabold" style={{ borderColor: g.accent, color: g.label }}>{t.games.quest}</span>
+        {g.dropped ? <span className="inline-flex min-h-[46px] items-center rounded-full border-2 border-line2 px-6 text-[17px] font-extrabold text-muted">{t.games.dropped}</span>
+          : g.platform === "quest" ? <span className="inline-flex min-h-[46px] items-center rounded-full border-2 px-5 text-[16px] font-extrabold" style={{ borderColor: g.accent, color: g.label }}>{t.games.quest}</span>
           : g.playPackage ? <PlayBadge pkg={g.playPackage} live={g.storeLive} name={g.name} height={46} /> : <Button href={g.playUrl} icon style={{ background: g.accent, color: g.onAccent }}>{t.games.play}</Button>}
         <Link href={href(locale, `/games/${g.slug}/`)} className="inline-flex min-h-[46px] items-center px-2 text-[16px] font-bold text-white underline decoration-amber/60 underline-offset-4">{t.games.details}</Link>
       </div>
