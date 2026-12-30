@@ -2,7 +2,7 @@ import Link from "next/link";
 import { COPY } from "@/content/copy";
 import { blockGuide, CATEGORIES, loadPosts, parseBlocks, type Post } from "@/lib/news";
 import { asset, href, SITE, type Locale } from "@/lib/site";
-import { Videos } from "../home/Vietnamese";
+import { Videos } from "../home/Sections";
 import { Footer } from "../Footer";
 import { Header } from "../Header";
 import { Lucy } from "../Lucy";
@@ -27,7 +27,7 @@ export function NewsIndexPage({ locale }: { locale: Locale }) {
             <h1 className={T.h1}>{t.title}</h1>
             <p className="m-0 max-w-[46ch] text-[17px] leading-relaxed text-muted">{t.sub}{locale === "en" && <> <TextLink href={SITE.portfolio}>billthedev.com</TextLink>.</>}</p>
           </div>
-          {locale === "vi" && <Videos />}
+          {locale === "vi" && <Videos locale={locale} />}
           <NewsList posts={posts.map(card)} categories={CATEGORIES} locale={locale} />
         </Container>
         <Container className="pb-24 pt-10">

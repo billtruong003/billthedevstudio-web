@@ -24,7 +24,8 @@ export type Game = {
   wide?: boolean;
   video?: string;
   videoTitle?: Text;
-  shorts?: { id: string; title: Text; shot: number; featured?: boolean }[];
+  videoPoster?: string;
+  shorts?: { id: string; title: Text; poster: string; featured?: boolean }[];
   trailerFile?: string;
   playPackage?: string;
   playUrl?: string;
@@ -59,14 +60,15 @@ export const GAMES: Game[] = [
     },
     ...art("hold-my-pho", 8),
     playUrl: "https://play.billthedevstudio.com/holdmypho/", privacy: "https://play.billthedevstudio.com/holdmypho/privacy.html",
+    videoPoster: "/img/games/hold-my-pho/jDEvL7Kaw4o.webp",
     video: "jDEvL7Kaw4o", videoTitle: { vi: "Tôi làm game, nhưng chẳng còn chơi game nữa", en: "I make games but hardly play them anymore" },
     shorts: [
-      { id: "ymHE2ek-Ls0", shot: 2, title: { vi: "Khinh thường tài xế giao phở và cái kết", en: "What happens when you look down on the pho delivery driver" } },
-      { id: "4zLv2-NxG7o", shot: 1, featured: true, title: { vi: "Tôi đã tìm ra cách ăn phở nhanh nhất Việt Nam", en: "I found the fastest way to eat pho in Vietnam" } },
-      { id: "1BbD92yPPDk", shot: 3, featured: true, title: { vi: "Tại sao gọi phở không hành vẫn có hành?", en: "Why does my pho still have onions when I ask for none?" } },
-      { id: "p66_2cKqE08", shot: 5, featured: true, title: { vi: "Tôi đã làm một tựa game bán phở mà không ai chịu bán phở", en: "I made a game about selling pho and nobody wants to sell pho" } },
-      { id: "9Q6LzyU4iBg", shot: 7, title: { vi: "Cách mở quán phở với số vốn 0 đồng", en: "How to open a pho shop with no money" } },
-    ],
+      { id: "ymHE2ek-Ls0", title: { vi: "Khinh thường tài xế giao phở và cái kết", en: "What happens when you look down on the pho delivery driver" } },
+      { id: "4zLv2-NxG7o", featured: true, title: { vi: "Tôi đã tìm ra cách ăn phở nhanh nhất Việt Nam", en: "I found the fastest way to eat pho in Vietnam" } },
+      { id: "1BbD92yPPDk", featured: true, title: { vi: "Tại sao gọi phở không hành vẫn có hành?", en: "Why does my pho still have onions when I ask for none?" } },
+      { id: "p66_2cKqE08", featured: true, title: { vi: "Tôi đã làm một tựa game bán phở mà không ai chịu bán phở", en: "I made a game about selling pho and nobody wants to sell pho" } },
+      { id: "9Q6LzyU4iBg", title: { vi: "Cách mở quán phở với số vốn 0 đồng", en: "How to open a pho shop with no money" } },
+    ].map((short) => ({ ...short, poster: `/img/games/hold-my-pho/${short.id}.webp` })),
   },
   {
     slug: "poop-rush", name: "Poop Rush", viName: "Poop Rush: Cục Cứt Chạy Cống", featured: 2, platform: "android", status: "live", label: "#F8BE60",

@@ -112,7 +112,7 @@ ${locale === "vi" ? "Nền tảng: Trình duyệt" : "Platform: Browser"}
 Hold My Pho
 :::
 
-:::video jDEvL7Kaw4o /img/games/hold-my-pho/feature.jpg
+:::video jDEvL7Kaw4o /img/games/hold-my-pho/jDEvL7Kaw4o.webp
 Hold My Pho
 :::
 

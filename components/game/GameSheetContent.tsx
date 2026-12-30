@@ -6,9 +6,10 @@ import clsx from "clsx";
 import { COPY } from "@/content/copy";
 import { GAMES, gameName, platformName, type Game } from "@/content/games";
 import { asset, href, SITE, webp, type Locale } from "@/lib/site";
+import { STUDIO_YOUTUBE } from "@/content/studio";
 import { Icon } from "../icons";
 import { LiteYouTube } from "../news/LiteYouTube";
-import { PlayButton, TextLink } from "../ui";
+import { PlayButton, TextLink, YouTubeMark } from "../ui";
 import { Lightbox } from "./Lightbox";
 
 type Props = { game: Game; locale: Locale; mode: "modal" | "page"; onSelect?: (slug: string) => void; onClose?: () => void };
@@ -17,8 +18,8 @@ export function Shorts({ game, locale, highlights }: { game: Game; locale: Local
   const shorts = highlights ? game.shorts?.filter((s) => s.featured) : game.shorts;
   return (
     <div className={`grid min-w-0 snap-x snap-mandatory auto-cols-[min(48vw,210px)] grid-flow-col items-start gap-4 overflow-x-auto pb-3 [&>figure]:snap-start ${highlights ? "sm:auto-cols-fr" : "md:auto-cols-fr"}`}>
-      {shorts?.map(({ id, title, shot }) => (
-        <LiteYouTube key={id} id={id} locale={locale} portrait poster={asset(webp(game.media[shot - 1], true))} caption={title[locale]} />
+      {shorts?.map(({ id, title, poster }) => (
+        <LiteYouTube key={id} id={id} locale={locale} portrait poster={asset(poster)} caption={title[locale]} />
       ))}
     </div>
   );
@@ -26,7 +27,7 @@ export function Shorts({ game, locale, highlights }: { game: Game; locale: Local
 
 export function GameVideo({ game, locale }: { game: Game; locale: Locale }) {
   const title = game.videoTitle?.[locale] ?? (locale === "vi" ? `Giới thiệu ${gameName(game, locale)}` : `${game.name} trailer`);
-  const poster = asset(webp(game.keyArt));
+  const poster = asset(game.videoPoster ?? webp(game.keyArt));
   if (game.video) return <LiteYouTube locale={locale} id={game.video} poster={poster} label={title} caption={game.videoTitle?.[locale]} />;
   if (game.trailerFile) return <video className="aspect-video w-full rounded-2xl" controls playsInline preload="none" src={asset(game.trailerFile)} poster={poster} title={title} />;
   // eslint-disable-next-line @next/next/no-img-element
@@ -115,6 +116,18 @@ export function GameSheetContent({ game, locale, mode, onSelect, onClose }: Prop
           <div className="min-w-0 flex-[1.2_1_440px]"><GameVideo game={game} locale={locale} /></div>
         </section>
 
+        {game.shorts && (
+          <section className="min-w-0">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+              <h2 className="m-0 text-[26px] font-black">{vi ? "Mình làm game này thế nào?" : `Making ${name}`}</h2>
+              <TextLink href={STUDIO_YOUTUBE} className="inline-flex min-h-11 items-center gap-2">
+                <YouTubeMark width={24} />{vi ? "Xem thêm trên YouTube" : "More on YouTube"}
+              </TextLink>
+            </div>
+            <Shorts game={game} locale={locale} />
+          </section>
+        )}
+
         <section aria-label={t.sheet.screenshots} className="flex flex-col gap-3.5">
           <div className="flex items-center justify-between gap-3">
             <h2 className="m-0 text-[28px] font-black">{t.sheet.screenshots}</h2>
@@ -157,13 +170,6 @@ export function GameSheetContent({ game, locale, mode, onSelect, onClose }: Prop
             {game.status === "live" && <p className="m-0 text-[15px] text-muted">{t.sheet.help} <TextLink className="inline-flex min-h-11 items-center" href={`mailto:${SITE.email}?subject=${encodeURIComponent(game.name)}`}>{t.sheet.helpLink}</TextLink></p>}
           </aside>
         </section>
-
-        {game.shorts && (
-          <section>
-            <h2 className="mb-4 text-[26px] font-black">{vi ? "Video ngắn về" : "Shorts ·"} {name}</h2>
-            <Shorts game={game} locale={locale} />
-          </section>
-        )}
 
         <section aria-label={t.sheet.more} className="flex flex-col gap-2.5">
           <h2 className="m-0 text-[clamp(24px,2.4vw,30px)] font-black leading-none">{t.sheet.more}</h2>

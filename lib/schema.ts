@@ -87,7 +87,7 @@ export function trailer(game: Game, locale: Locale) {
     "@type": "VideoObject",
     name: game.videoTitle?.[locale] ?? `Video · ${gameName(game, locale)}`,
     description: game.hook[locale],
-    thumbnailUrl: [`${SITE.url}${game.keyArt}`],
+    thumbnailUrl: [`${SITE.url}${game.videoPoster ?? game.keyArt}`],
     publisher: { "@id": ORG_ID },
     ...(game.video ? { embedUrl: `https://www.youtube-nocookie.com/embed/${game.video}` } : { contentUrl: `${SITE.url}${game.trailerFile}` }),
   };

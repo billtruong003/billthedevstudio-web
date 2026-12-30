@@ -11,8 +11,8 @@ export function LiteYouTube({ id, poster, caption, label, locale, portrait }: { 
     <figure className="m-0 flex flex-col gap-2">
       <div className={`relative overflow-hidden rounded-2xl border border-line bg-black ${portrait ? "aspect-[9/16]" : "aspect-video"}`}>
         {play ? (
-          <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0`} title={label || caption || "Video"}
-            allow="encrypted-media; picture-in-picture" allowFullScreen />
+          <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${id}?rel=0&autoplay=1&playsinline=1`} title={label || caption || "Video"}
+            allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen />
         ) : (
           <button type="button" onClick={() => setPlay(true)} aria-label={`${locale === "vi" ? "Xem" : "Play"} ${label || caption || "video"}`} className="group block h-full w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}

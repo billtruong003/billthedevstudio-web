@@ -4,26 +4,16 @@ import { CONTACTS, FOUNDER_PHOTO } from "@/content/studio";
 import { asset, SITE } from "@/lib/site";
 import { loadPosts } from "@/lib/news";
 import { Fox } from "../Fox";
-import { GameVideo, Shorts } from "../game/GameSheetContent";
+import { GameVideo } from "../game/GameSheetContent";
 import { HeroTitle } from "../motion";
 import { PostTile } from "../news/NewsList";
 import { FollowRow } from "../Social";
 import { Button, Container, PlayButton, Slogan, T, TextLink } from "../ui";
 import { GameRow } from "./Library";
-import { Cards, Stats } from "./Sections";
+import { Cards, Stats, Videos } from "./Sections";
 
 const section = "py-[clamp(44px,6vw,88px)]";
 const link = "inline-flex min-h-11 items-center self-start text-[17px]";
-
-export function Videos() {
-  const pho = featured[0];
-  return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
-      <GameVideo game={pho} locale="vi" />
-      <Shorts game={pho} locale="vi" highlights />
-    </div>
-  );
-}
 
 export function VietnameseHome() {
   const [lead] = featured;
@@ -76,7 +66,7 @@ export function VietnameseHome() {
       <Stats locale="vi" />
       <Container className={`flex flex-col gap-6 ${section}`}>
         <h2 className={T.h2}>Chuyện làm game</h2>
-        <Videos />
+        <Videos locale="vi" />
         <div>
           {posts.map((p) => <PostTile key={p.slug} p={p} locale="vi" />)}
           <TextLink href={asset("/vi/news/")} className={link}>Xem tất cả bài viết</TextLink>

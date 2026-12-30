@@ -7,6 +7,7 @@ import { asset, href, SITE, webp, type Locale } from "@/lib/site";
 import { Fox } from "../Fox";
 import { CountUp, HeroHand, HeroTitle, ScrollCue } from "../motion";
 import { Button, Container, PlayButton, T, TextLink } from "../ui";
+import { GameVideo, Shorts } from "../game/GameSheetContent";
 import { GameLink } from "./GameCard";
 
 const game = (slug: string) => GAMES.find((g) => g.slug === slug)!;
@@ -60,6 +61,16 @@ export function Hero() {
       </div>
       <ScrollCue href="#games" label={t.hero.scroll} />
     </section>
+  );
+}
+
+export function Videos({ locale }: { locale: Locale }) {
+  const pho = game("hold-my-pho");
+  return (
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+      <GameVideo game={pho} locale={locale} />
+      <Shorts game={pho} locale={locale} highlights />
+    </div>
   );
 }
 
@@ -121,6 +132,10 @@ export function Games() {
             <TextLink href={asset(href(locale, "/games/"))} className="inline-flex min-h-11 items-center self-start">All games</TextLink>
           </div>
         </div>
+        <section className="flex flex-col gap-5 border-t border-line pt-7">
+          <h2 className={T.item}>Making Hold My Pho</h2>
+          <Videos locale={locale} />
+        </section>
       </Container>
     </section>
   );
