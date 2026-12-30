@@ -1,4 +1,3 @@
-import { ASK, FAQ, type Faq, type Tier } from "@/content/ask";
 import { SITE } from "./site";
 
 const SID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -30,81 +29,10 @@ export function askSid(): string {
   }
 }
 
-/** Lower-case, strip Vietnamese accents, đ → d, collapse punctuation to single spaces. */
-export function normalizeAsk(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-const TIER_RANK: Record<Tier, number> = { private: 2, bill: 1, story: 0, public: 0 };
-
-/** Whole-word FAQ match: private beats bill beats the rest; longest key wins within the same rank. */
-export function matchFaq(text: string): Faq | null {
-  const norm = normalizeAsk(text);
-  if (!norm) return null;
-  const padded = ` ${norm} `;
-  let best: { faq: Faq; rank: number; len: number } | null = null;
-  for (const faq of FAQ) {
-    const rank = TIER_RANK[faq.tier];
-    for (const raw of faq.q ? [faq.q, ...faq.keys] : faq.keys) {
-      const key = normalizeAsk(raw);
-      if (!key || !padded.includes(` ${key} `)) continue;
-      if (!best || rank > best.rank || (rank === best.rank && key.length > best.len)) {
-        best = { faq, rank, len: key.length };
-      }
-    }
-  }
-  return best ? best.faq : null;
-}
-
 const askUrl = (path: string) => `${SITE.askApi.replace(/\/+$/, "")}${path}`;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
-}
-
-/** The shared Lucy speaks like a front desk ("em", "sếp Bill"); on this page she is a character who says "mình" and "anh Bill",
- *  and there is no lead form below her, only the button that passes the question on. */
-export function askVoice(text: string): string {
-  const parts = text.split(/(?<=[.!?…])\s+|\n+/);
-  const kept = parts.filter((x) => !/form\b.*(bên dưới|dưới đây)|khung\s.*gửi cho sếp|\S+@\S+\.com/i.test(x));
-  if (kept.length < parts.length) kept.push("Bạn bấm “Gửi câu này cho Bill” để hỏi thẳng anh ấy nhé.");
-  const word = (w: string) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu");
-  return kept
-    .join(" ")
-    .replace(word("sếp Bill"), "anh Bill").replace(word("Sếp Bill"), "Anh Bill")
-    .replace(word("sếp"), "anh ấy").replace(word("Sếp"), "Anh ấy")
-    .replace(word("anh/chị"), "bạn").replace(word("Anh/chị"), "Bạn")
-    .replace(/(?<!\p{L})(?<!(?:trẻ|anh|chị|đàn|các) )em(?!\p{L})/gu, "mình").replace(word("Em"), "Mình")
-    // she calls a client "anh": a viewer is "bạn", but only before what a viewer does, since "anh" alone is often Bill
-    .replace(/(?<!\p{L})(a)nh(?= (?:có thể|muốn|cần|thử|hỏi|chơi(?! VR)|tải|xem|vào|gửi|bấm|chạm|kéo|thả|bưng|sẽ thấy)(?!\p{L}))/giu, (_, a) => (a === "A" ? "Bạn" : "bạn"))
-    .replace(/\s+ạ(?=[.,!?…]|$)/gu, "")
-    .trim();
-}
-
-export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string }> {
-  try {
-    const r = await fetch(SITE.lucyApi, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q, sid: askSid(), lang: "vi" }),
-      signal: AbortSignal.timeout(30_000),
-    });
-    if (r.status === 429) return { ok: false, text: ASK.chat.busy };
-    if (!r.ok) return { ok: false, text: ASK.chat.error };
-    const data: unknown = await r.json();
-    if (isRecord(data) && typeof data.answer === "string" && data.answer.trim()) {
-      return { ok: true, text: askVoice(data.answer.trim()) };
-    }
-    return { ok: false, text: ASK.chat.error };
-  } catch {
-    return { ok: false, text: ASK.chat.error };
-  }
 }
 
 export async function fetchSimilarCount(q: string, signal?: AbortSignal): Promise<number> {

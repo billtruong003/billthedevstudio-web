@@ -7,36 +7,11 @@ import { Icon } from "@/components/icons";
 import { Reply } from "./Reply";
 import { Donate } from "./Donate";
 
-export type FormDraft = {
-  id: number;
-  question: string;
-  suggest?: string;
-  topic?: string;
-};
-
 export type FormStatus = "idle" | "sending" | "sent" | "short" | "limited" | "failed";
 
-const OTHER_TOPIC = QUESTION_TOPICS[QUESTION_TOPICS.length - 1];
-
-function validTopic(topic?: string): string {
-  if (!topic) return QUESTION_TOPICS[0];
-  return QUESTION_TOPICS.includes(topic) ? topic : OTHER_TOPIC;
-}
-
-export function QuestionForm({
-  draft,
-  focusTrigger,
-  onSuggestionChange,
-  onStatusChange,
-}: {
-  draft: FormDraft | null;
-  focusTrigger: number;
-  onSuggestionChange: (visible: boolean) => void;
-  onStatusChange: (status: FormStatus, code?: string) => void;
-}) {
-  const [question, setQuestion] = useState(draft?.question ?? "");
-  const [suggest, setSuggest] = useState<string | undefined>(draft?.suggest);
-  const [topic, setTopic] = useState<string>(() => validTopic(draft?.topic));
+export function QuestionForm({ onStatusChange }: { onStatusChange: (status: FormStatus) => void }) {
+  const [question, setQuestion] = useState("");
+  const [topic, setTopic] = useState(QUESTION_TOPICS[0]);
   const [name, setName] = useState("");
   const [anonymous, setAnonymous] = useState(false);
   const [onVideo, setOnVideo] = useState(false);
@@ -45,38 +20,11 @@ export function QuestionForm({
   const [status, setStatus] = useState<FormStatus>("idle");
   const [sentCode, setSentCode] = useState("");
 
-  const appliedDraftId = useRef<number>(draft?.id ?? 0);
   const sendingRef = useRef(false);
   const similarSeq = useRef(0);
-  const submitSeq = useRef(0);
   const submitRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    if (!draft || draft.id === appliedDraftId.current) return;
-    appliedDraftId.current = draft.id;
-    setQuestion(draft.question);
-    setOnVideo(false);
-    setSuggest(draft.suggest);
-    setTopic(validTopic(draft.topic));
-    setSimilar(0);
-    // an answer still on its way for the previous question must not touch this one
-    submitSeq.current++;
-    sendingRef.current = false;
-    setSentCode("");
-    setStatus("idle");
-    onStatusChange("idle");
-  }, [draft, onStatusChange]);
-
-  useEffect(() => {
-    if (focusTrigger === 0) return;
-    if (status === "sent") {
-      sentHeadingRef.current?.focus({ preventScroll: true });
-    } else {
-      textareaRef.current?.focus({ preventScroll: true });
-    }
-  }, [focusTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // leaving the receipt brings the text box back into the page, so focus can only move there afterwards
   const wasSent = useRef(false);
@@ -104,9 +52,9 @@ export function QuestionForm({
     };
   }, [trimmed, status]);
 
-  const updateStatus = (next: FormStatus, code?: string) => {
+  const updateStatus = (next: FormStatus) => {
     setStatus(next);
-    onStatusChange(next, code);
+    onStatusChange(next);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -119,7 +67,6 @@ export function QuestionForm({
     }
     sendingRef.current = true;
     updateStatus("sending");
-    const seq = ++submitSeq.current;
     const res = await postQuestion({
       question,
       topic,
@@ -128,11 +75,10 @@ export function QuestionForm({
       onVideo,
       website,
     });
-    if (seq !== submitSeq.current) return;
     sendingRef.current = false;
     if (res.status === "sent") {
       setSentCode(res.code);
-      updateStatus("sent", res.code);
+      updateStatus("sent");
       requestAnimationFrame(() => sentHeadingRef.current?.focus({ preventScroll: true }));
     } else {
       updateStatus(res.status);
@@ -143,17 +89,10 @@ export function QuestionForm({
   const resetForAnother = () => {
     setQuestion("");
     setOnVideo(false);
-    setSuggest(undefined);
     setSimilar(0);
     setSentCode("");
     updateStatus("idle");
   };
-
-  const showSuggest = Boolean(suggest && suggest.trim() && suggest.trim() !== trimmed);
-
-  useEffect(() => {
-    onSuggestionChange(showSuggest);
-  }, [showSuggest, onSuggestionChange]);
 
   if (status === "sent" && sentCode) {
     return (
@@ -207,7 +146,6 @@ export function QuestionForm({
               value={question}
               onChange={(e) => {
                 setQuestion(e.target.value);
-                setSuggest(undefined);
                 if (status !== "idle") updateStatus("idle");
               }}
               rows={3}
@@ -223,37 +161,6 @@ export function QuestionForm({
               </p>
             )}
           </div>
-
-          {showSuggest && suggest && (
-            <div className="flex flex-col gap-2.5 rounded-lg border-l-4 border-lav/60 bg-sheet p-3">
-              <p className="m-0 text-[13px] font-black text-lav">{ASK.form.suggest}</p>
-              <p className="m-0 text-[14px] leading-snug text-soft">{suggest}</p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuestion(suggest);
-                    setSuggest(undefined);
-                    if (status !== "idle") updateStatus("idle");
-                    textareaRef.current?.focus();
-                  }}
-                  className="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[14px] font-bold text-lav hover:bg-raise"
-                >
-                  {ASK.form.use}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSuggest(undefined);
-                    textareaRef.current?.focus();
-                  }}
-                  className="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[14px] font-extrabold sm:text-[15px] hover:border-white hover:text-white"
-                >
-                  {ASK.form.keep}
-                </button>
-              </div>
-            </div>
-          )}
 
           <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
             <div className="flex flex-col gap-1.5">
