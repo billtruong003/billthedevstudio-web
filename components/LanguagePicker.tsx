@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { usePathname } from "next/navigation";
 import { COPY, LANGUAGE_LIST } from "@/content/copy";
-import type { Locale } from "@/lib/site";
+import { href, type Locale } from "@/lib/site";
 import { Icon } from "./icons";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -13,6 +13,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";
 function switchPath(pathname: string, to: Locale) {
   const bare = pathname.startsWith(BASE) ? pathname.slice(BASE.length) || "/" : pathname;
   const rest = bare.replace(/^\/vi(\/|$)/, "/");
+  if (/^\/ask(\/|$)/.test(rest)) return BASE + href(to);
   return BASE + (to === "en" ? rest : `/vi${rest === "/" ? "/" : rest}`);
 }
 

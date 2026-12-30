@@ -3,7 +3,8 @@ export const SITE = {
   name: "Bill The Dev",
   email: "bill@billthedevstudio.com",
   portfolio: "https://www.billthedev.com",
-  lucyApi: "https://api.billthedevstudio.com/lucy/chat",
+  lucyApi: process.env.NEXT_PUBLIC_LUCY_API || "https://api.billthedevstudio.com/lucy/chat",
+  askApi: process.env.NEXT_PUBLIC_ASK_API || "https://api.billthedevstudio.com/ask",
 };
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH || "";

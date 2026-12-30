@@ -37,7 +37,7 @@ export type Post = {
 const DIR = path.join(process.cwd(), "content", "news");
 
 function frontmatter(src: string) {
-  const m = src.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+  const m = src.replace(/\r/g, "").match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!m) throw new Error("news file without front matter");
   const meta: Record<string, string> = {};
   for (const line of m[1].split("\n")) {

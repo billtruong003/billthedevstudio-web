@@ -33,5 +33,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: modified,
     alternates: { languages: { en: url(href("en", p)), vi: url(href("vi", p)), "x-default": url(href("en", p)) } },
   })));
-  return [...localized, ...privacyPages().map((p) => ({ url: url(p), lastModified: built }))];
+  return [
+    ...localized,
+    { url: url("/ask/"), lastModified: built },
+    ...privacyPages().map((p) => ({ url: url(p), lastModified: built })),
+  ];
 }
