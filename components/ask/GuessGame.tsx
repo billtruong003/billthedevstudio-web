@@ -58,7 +58,7 @@ export function GuessGame({
           id="ask-guess-heading"
           ref={headingRef}
           tabIndex={-1}
-          className="m-0 text-[17px] font-black leading-tight text-white outline-none sm:text-[22px]"
+          className="m-0 text-[17px] font-black leading-tight text-white !outline-none sm:text-[22px]"
         >
           {ASK.guess.title}
         </h2>

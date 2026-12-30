@@ -96,6 +96,23 @@ export function formatGuessShare(reply: GuessReply): string {
   return ASK.guess.same.replace("{p}", String(pct)).replace("{n}", String(reply.total));
 }
 
+/** The shared Lucy speaks like a front desk ("em", "sếp Bill"); on this page she is a character who says "mình" and "anh Bill",
+ *  and there is no lead form below her, only the button that passes the question on. */
+export function askVoice(text: string): string {
+  const parts = text.split(/(?<=[.!?…])\s+|\n+/);
+  const kept = parts.filter((x) => !/form\b.*(bên dưới|dưới đây)|khung\s.*gửi cho sếp/i.test(x));
+  if (kept.length < parts.length) kept.push("Bạn bấm “Gửi câu này cho Bill” để hỏi thẳng anh ấy nhé.");
+  const word = (w: string) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, "gu");
+  return kept
+    .join(" ")
+    .replace(word("sếp Bill"), "anh Bill").replace(word("Sếp Bill"), "Anh Bill")
+    .replace(word("sếp"), "anh ấy").replace(word("Sếp"), "Anh ấy")
+    .replace(word("anh/chị"), "bạn").replace(word("Anh/chị"), "Bạn")
+    .replace(/(?<!\p{L})(?<!(?:trẻ|anh|chị|đàn|các) )em(?!\p{L})/gu, "mình").replace(word("Em"), "Mình")
+    .replace(/\s+ạ(?=[.,!?…]|$)/gu, "")
+    .trim();
+}
+
 export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string }> {
   try {
     const r = await fetch(SITE.lucyApi, {
@@ -108,7 +125,7 @@ export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string
     if (!r.ok) return { ok: false, text: ASK.chat.error };
     const data: unknown = await r.json();
     if (isRecord(data) && typeof data.answer === "string" && data.answer.trim()) {
-      return { ok: true, text: data.answer.trim() };
+      return { ok: true, text: askVoice(data.answer.trim()) };
     }
     return { ok: false, text: ASK.chat.error };
   } catch {

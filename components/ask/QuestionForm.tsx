@@ -157,7 +157,7 @@ export function QuestionForm({
             id="ask-sent-heading"
             ref={sentHeadingRef}
             tabIndex={-1}
-            className="m-0 text-[20px] font-black text-white outline-none sm:text-[24px]"
+            className="m-0 text-[20px] font-black text-white !outline-none sm:text-[24px]"
           >
             {ASK.form.sentTitle}
           </h2>
