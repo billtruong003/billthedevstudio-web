@@ -68,7 +68,31 @@ function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null;
 }
 
-export type GuessReply = { ok: true; total: number; count: number } | { ok: false };
+export type GuessReply = { ok: true; total: number; count: number; ticket?: string } | { ok: false; closed?: boolean };
+
+export type Results =
+  | { open: true; publishAt: string | null; ticket: string | null }
+  | {
+      open: false; answers: Record<string, string>; picks: Record<string, string>;
+      stats: Record<string, { total: number; options: Record<string, number> }>;
+      players: number; best: number; winners: number; ticket: string | null; score: number | null; won: boolean; coins: number;
+    };
+
+/** Whether the answers are out yet, and what this visitor holds. null: no answer from the server, the game goes on as usual. */
+export async function fetchResults(): Promise<Results | null> {
+  try {
+    const r = await fetch(askUrl("/results"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sid: askSid() }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    const data: unknown = await r.json();
+    return r.ok && isRecord(data) && typeof data.open === "boolean" ? (data as Results) : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function postGuess(guess: string, option: string): Promise<GuessReply> {
   try {
@@ -78,10 +102,10 @@ export async function postGuess(guess: string, option: string): Promise<GuessRep
       body: JSON.stringify({ sid: askSid(), guess, option }),
       signal: AbortSignal.timeout(10_000),
     });
-    if (!r.ok) return { ok: false };
+    if (!r.ok) return { ok: false, closed: r.status === 409 };
     const data: unknown = await r.json();
     if (isRecord(data) && typeof data.total === "number" && typeof data.count === "number" && data.total >= 1 && data.count >= 0) {
-      return { ok: true, total: data.total, count: data.count };
+      return { ok: true, total: data.total, count: data.count, ticket: typeof data.ticket === "string" ? data.ticket : undefined };
     }
     return { ok: false };
   } catch {
@@ -113,6 +137,9 @@ export function askVoice(text: string): string {
     .trim();
 }
 
+/** The studio's own Lucy tells clients about Bill's career; here the same facts are the answers of the guessing game. */
+const SPOILER = /FPT|akaVerse|Gameloft|Golden Sea|CurlyBlue|\bGEM\b|Kỹ thuật phần mềm|Software Engineer|học bổng|scholarship|studio (chỉ )?(có )?một người|một mình (anh |sếp )?Bill|one-man|one-person/i;
+
 export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string }> {
   try {
     const r = await fetch(SITE.lucyApi, {
@@ -125,7 +152,7 @@ export async function askLucyApi(q: string): Promise<{ ok: boolean; text: string
     if (!r.ok) return { ok: false, text: ASK.chat.error };
     const data: unknown = await r.json();
     if (isRecord(data) && typeof data.answer === "string" && data.answer.trim()) {
-      return { ok: true, text: askVoice(data.answer.trim()) };
+      return { ok: true, text: SPOILER.test(data.answer) ? ASK.chat.secret : askVoice(data.answer.trim()) };
     }
     return { ok: false, text: ASK.chat.error };
   } catch {
@@ -212,4 +239,10 @@ export function buildVietQrUrl(bank: BankConfig, code: string, amount: number | 
     `accountName=${encodeURIComponent(bank.accountName)}`,
   ].join("&");
   return `https://img.vietqr.io/image/${encodeURIComponent(bank.bankId)}-${encodeURIComponent(bank.account)}-qr_only.png?${query}`;
+}
+
+/** "20:00 ngày 5/1", in the visitor's own time. */
+export function formatWhen(iso: string): string {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")} ngày ${d.getDate()}/${d.getMonth() + 1}`;
 }

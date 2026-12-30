@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ASK, QUESTION_TOPICS } from "@/content/ask";
+import { ASK, QUESTION_TOPICS, REWARD } from "@/content/ask";
 import { fetchSimilarCount, postQuestion } from "@/lib/ask";
 import { Icon } from "@/components/icons";
 import { Reply } from "./Reply";
@@ -172,11 +172,17 @@ export function QuestionForm({
             <p className="m-0 mt-1 text-[28px] font-black tracking-[0.08em] text-amber sm:text-[32px]">
               {sentCode}
             </p>
+            {REWARD.live && <p className="m-0 text-[15px] text-soft">{ASK.form.reward.replace("{n}", String(REWARD.coins))}</p>}
           </div>
+          {REWARD.live && (
+            <a href={REWARD.url + sentCode} target="_blank" rel="noopener" className="ask-primary mt-3 no-underline">
+              {ASK.form.claim}
+            </a>
+          )}
         </Reply>
         <Donate code={sentCode} />
 
-        <button type="button" onClick={resetForAnother} className="ask-primary">
+        <button type="button" onClick={resetForAnother} className={REWARD.live ? "min-h-[46px] font-extrabold hover:text-amber" : "ask-primary"}>
           {ASK.form.another}
         </button>
       </section>
@@ -196,7 +202,7 @@ export function QuestionForm({
     <section aria-labelledby="ask-form-heading">
       <h2 id="ask-form-heading" className="ask-heading">{ASK.form.title}</h2>
       <form onSubmit={handleSubmit} noValidate>
-        <fieldset disabled={status === "sending"} className="flex min-w-0 flex-col gap-1.5 sm:gap-3.5">
+        <fieldset disabled={status === "sending"} className="flex min-w-0 flex-col gap-1.5 sm:gap-3.5 low:gap-1.5 short:gap-2">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ask-question" className="text-[14px] font-extrabold sm:text-[15px]">
               {ASK.form.question}
@@ -215,7 +221,7 @@ export function QuestionForm({
               aria-describedby="ask-note"
               maxLength={500}
               required
-              className="h-[82px] w-full resize-y sm:h-[123px] rounded-xl border border-line3 bg-sheet px-3.5 py-2.5 text-[16px] leading-relaxed text-white placeholder:text-faint focus:border-amber focus:outline-none"
+              className="h-[82px] w-full resize-y sm:h-[123px] low:h-[72px] short:h-[88px] rounded-xl border border-line3 bg-sheet px-3.5 py-2.5 text-[16px] leading-relaxed text-white placeholder:text-faint focus:border-amber focus:outline-none"
             />
             {similar >= 1 && (
               <p aria-live="polite" className="m-0 text-[14px] font-bold leading-snug text-label">
@@ -260,18 +266,21 @@ export function QuestionForm({
               <label htmlFor="ask-topic" className="text-[14px] font-extrabold sm:text-[15px]">
                 {ASK.form.topic}
               </label>
-              <select
-                id="ask-topic"
-                value={topic}
-                onChange={(e) => setTopic(e.target.value)}
-                className="min-h-[46px] min-w-0 rounded-xl border border-line3 bg-sheet px-3 text-[16px] font-bold text-white focus:border-amber focus:outline-none"
-              >
-                {QUESTION_TOPICS.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
+              <span className="relative flex">
+                <select
+                  id="ask-topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  className="min-h-[46px] w-full min-w-0 appearance-none rounded-xl border border-line3 bg-sheet pl-3 pr-9 text-[16px] font-bold text-white focus:border-amber focus:outline-none"
+                >
+                  {QUESTION_TOPICS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+                <Icon name="down" size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+              </span>
             </div>
 
             <div className="flex flex-col gap-1.5">

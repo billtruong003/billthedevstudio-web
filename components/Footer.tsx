@@ -23,8 +23,8 @@ export function Footer({ locale }: { locale: Locale }) {
   const home = href(locale);
   return (
     <footer className="border-t border-line bg-sheet">
-      <Container className="grid grid-cols-2 gap-x-5 gap-y-7 pb-6 pt-12 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1fr]">
-        <div className="col-span-2 flex flex-col gap-3 md:col-span-1">
+      <Container className="grid grid-cols-2 gap-x-5 gap-y-7 pb-6 pt-12 md:grid-cols-5 lg:grid-cols-[minmax(230px,1.4fr)_repeat(5,minmax(0,1fr))]">
+        <div className="col-span-2 flex flex-col gap-3 md:col-span-5 lg:col-span-1">
           <Logo locale={locale} size={22} />
           <span className="text-[15px] leading-normal text-muted">{t.footer.tagline}, {t.footer.place}.</span>
           <Slogan className="text-[15px] font-bold text-muted" />

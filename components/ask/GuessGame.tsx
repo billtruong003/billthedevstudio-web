@@ -5,6 +5,7 @@ import { Reply } from "./Reply";
 import clsx from "clsx";
 import { ASK, GUESSES, type Guess } from "@/content/ask";
 import { Icon } from "@/components/icons";
+import { formatWhen } from "@/lib/ask";
 
 export type GuessTurn = {
   optionId: string;
@@ -19,6 +20,8 @@ export function GuessGame({
   onNext,
   onSkipToChat,
   onReplay,
+  ticket,
+  publishAt,
 }: {
   index: number;
   turn: GuessTurn | null;
@@ -26,6 +29,8 @@ export function GuessGame({
   onNext: () => void;
   onSkipToChat: () => void;
   onReplay: () => void;
+  ticket: string | null;
+  publishAt: string | null;
 }) {
   const guess = GUESSES[index];
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -55,7 +60,7 @@ export function GuessGame({
   return (
     <section aria-labelledby="ask-guess-heading">
       <p className="font-bold text-soft">{progress}</p>
-      <div aria-hidden="true" className="mb-4 mt-2 flex gap-1.5 sm:mb-6">
+      <div aria-hidden="true" className="mb-4 mt-2 flex gap-1.5 sm:mb-6 low:mb-2 short:mb-4">
         {GUESSES.map((item, i) => (
           <span key={item.id} className={clsx("h-[5px] flex-1 rounded-full", i <= index ? "bg-amber" : "bg-line2")} />
         ))}
@@ -66,8 +71,7 @@ export function GuessGame({
       <div role="group" aria-label={guess.question} className="grid gap-2.5">
         {guess.options.map((opt) => {
           const picked = turn?.optionId === opt.id;
-          const isAnswer = revealed && guess.answer === opt.id;
-          if (revealed && !picked && !isAnswer) return null;
+          if (revealed && !picked) return null;
           return (
             <button
               key={opt.id}
@@ -77,13 +81,11 @@ export function GuessGame({
               onClick={() => onPick(guess, opt.id)}
               className={clsx(
                 "flex min-h-[52px] items-center justify-between gap-2 rounded-xl border bg-sheet px-3.5 py-2 text-left font-extrabold disabled:min-h-[44px]",
-                isAnswer ? "border-lav text-lav" : picked ? "border-amber text-amber" : "border-line3 enabled:hover:border-amber disabled:text-soft",
+                picked ? "border-amber text-amber" : "border-line3 enabled:hover:border-amber disabled:text-soft",
               )}
             >
               {opt.label}
-              {(picked || isAnswer) && (
-                <span className="shrink-0 text-[14px]">{isAnswer ? ASK.guess.correct : ASK.guess.picked}</span>
-              )}
+              {picked && <span className="shrink-0 text-[14px]">{ASK.guess.picked}</span>}
             </button>
           );
         })}
@@ -93,11 +95,22 @@ export function GuessGame({
         {revealed && turn && (
           <Reply>
             <div className="ask-reply">
-              <b className="text-lav">
-                {guess.answer === null ? ASK.guess.kept : guess.answer === turn.optionId ? ASK.guess.right : ASK.guess.wrong}
-              </b>
+              <b className="text-lav">{ASK.guess.kept}</b>
               <p className="my-1.5">{guess.reveal}</p>
               <p className="text-[14px] text-soft">{turn.share}</p>
+              {isLast && ticket && (
+                <>
+                  <p className="mt-3 text-[26px] font-black tracking-[0.08em] text-amber">{ticket}</p>
+                  <p className="mb-1 text-[14px] text-soft">
+                    {ASK.guess.ticket} {publishAt && ASK.guess.when.replace("{t}", formatWhen(publishAt))}
+                  </p>
+                </>
+              )}
+              {isLast && (
+                <a href="https://www.youtube.com/@billthedevgames" className="inline-flex min-h-[44px] items-center font-extrabold text-white underline decoration-amber/60 underline-offset-4">
+                  {ASK.guess.channel}
+                </a>
+              )}
             </div>
             <button ref={nextRef} type="button" onClick={onNext} className="ask-primary">
               {isLast ? ASK.guess.done : ASK.guess.next}

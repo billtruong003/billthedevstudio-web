@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 // Colours live as RGB channels in app/globals.css (:root), so a palette is changed in one place.
 const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
@@ -40,6 +41,14 @@ const config: Config = {
       animation: { bob: "bob 3.2s ease-in-out infinite", halo: "halo 4s ease-in-out infinite" },
     },
   },
-  plugins: [],
+  plugins: [
+    // The ask page follows the height of the window too: a phone on its side (low), a laptop (short), any two-column layout (side).
+    // ":root &" lets them win over sm: and lg:, which Tailwind writes after them.
+    plugin(({ addVariant }) => {
+      addVariant("side", "@media (min-width: 1024px), (min-width: 600px) and (max-height: 520px) { :root & }");
+      addVariant("short", "@media (min-width: 1024px) and (max-height: 860px) and (min-height: 520.02px) { :root & }");
+      addVariant("low", "@media (min-width: 600px) and (max-height: 520px) { :root & }");
+    }),
+  ],
 };
 export default config;

@@ -11,7 +11,7 @@ import { Container } from "./ui";
 
 export function Logo({ locale, size }: { locale: Locale; size?: number }) {
   return (
-    <Link href={href(locale)} className="flex flex-none items-center gap-2.5 whitespace-nowrap text-[20px] font-black text-white no-underline hover:text-white sm:text-[22px]" style={size ? { fontSize: size } : undefined}>
+    <Link href={href(locale)} className="flex flex-none items-center gap-2.5 whitespace-nowrap text-[20px] font-black text-white no-underline hover:text-white max-[359px]:gap-1.5 max-[359px]:text-[17px] sm:text-[22px]" style={size ? { fontSize: size } : undefined}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={asset("/img/brand/fox.svg")} alt="" className="h-8 w-8 sm:h-9 sm:w-9" />
       <span>Bill <span className="text-faint">The</span> <span className="text-amber">Dev</span><span className="ml-1.5 hidden align-baseline text-[10px] font-bold uppercase tracking-[0.16em] text-muted min-[420px]:inline">studio</span></span>
