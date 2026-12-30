@@ -42,6 +42,15 @@ export function GuessGame({
     headingRef.current?.focus({ preventScroll: true });
   }, [focusTrigger, index]);
 
+  // the picked option becomes disabled, which would throw keyboard focus back to the top of the page
+  const nextRef = useRef<HTMLButtonElement>(null);
+  const before = useRef({ waiting, revealed });
+  useEffect(() => {
+    if (waiting && !before.current.waiting) headingRef.current?.focus({ preventScroll: true });
+    if (revealed && !before.current.revealed) nextRef.current?.focus({ preventScroll: true });
+    before.current = { waiting, revealed };
+  }, [waiting, revealed]);
+
   return (
     <section aria-labelledby="ask-guess-heading" className="flex flex-col gap-2.5 rounded-2xl border border-line bg-card p-3.5 sm:gap-4 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -93,6 +102,7 @@ export function GuessGame({
 
       {revealed && (
         <button
+          ref={nextRef}
           type="button"
           onClick={onNext}
           className="on-amber mt-0.5 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 text-[17px] font-black transition-transform active:scale-[0.98]"

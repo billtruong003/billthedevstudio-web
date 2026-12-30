@@ -48,6 +48,8 @@ export function QuestionForm({
   const appliedDraftId = useRef<number>(draft?.id ?? 0);
   const sendingRef = useRef(false);
   const similarSeq = useRef(0);
+  const submitSeq = useRef(0);
+  const submitRef = useRef<HTMLButtonElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const sentHeadingRef = useRef<HTMLHeadingElement>(null);
 
@@ -56,8 +58,12 @@ export function QuestionForm({
     appliedDraftId.current = draft.id;
     setQuestion(draft.question);
     setSuggest(draft.suggest);
-    if (draft.topic) setTopic(validTopic(draft.topic));
+    setTopic(validTopic(draft.topic));
     setSimilar(0);
+    // an answer still on its way for the previous question must not touch this one
+    submitSeq.current++;
+    sendingRef.current = false;
+    setSentCode("");
     setStatus("idle");
     onStatusChange("idle");
   }, [draft, onStatusChange]);
@@ -70,6 +76,13 @@ export function QuestionForm({
       textareaRef.current?.focus({ preventScroll: true });
     }
   }, [focusTrigger]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // leaving the receipt brings the text box back into the page, so focus can only move there afterwards
+  const wasSent = useRef(false);
+  useEffect(() => {
+    if (wasSent.current && status === "idle") textareaRef.current?.focus({ preventScroll: true });
+    wasSent.current = status === "sent";
+  }, [status]);
 
   const trimmed = question.trim();
 
@@ -105,6 +118,7 @@ export function QuestionForm({
     }
     sendingRef.current = true;
     updateStatus("sending");
+    const seq = ++submitSeq.current;
     const res = await postQuestion({
       question,
       topic,
@@ -113,6 +127,7 @@ export function QuestionForm({
       onVideo,
       website,
     });
+    if (seq !== submitSeq.current) return;
     sendingRef.current = false;
     if (res.status === "sent") {
       setSentCode(res.code);
@@ -120,6 +135,7 @@ export function QuestionForm({
       requestAnimationFrame(() => sentHeadingRef.current?.focus({ preventScroll: true }));
     } else {
       updateStatus(res.status);
+      requestAnimationFrame(() => (res.status === "short" ? textareaRef : submitRef).current?.focus({ preventScroll: true }));
     }
   };
 
@@ -129,7 +145,6 @@ export function QuestionForm({
     setSimilar(0);
     setSentCode("");
     updateStatus("idle");
-    requestAnimationFrame(() => textareaRef.current?.focus({ preventScroll: true }));
   };
 
   const showSuggest = Boolean(suggest && suggest.trim() && suggest.trim() !== trimmed);
@@ -329,6 +344,7 @@ export function QuestionForm({
         <p className="m-0 text-[13px] leading-relaxed text-muted">{ASK.form.note}</p>
 
         <button
+          ref={submitRef}
           type="submit"
           disabled={status === "sending"}
           className="on-amber inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-7 text-[17px] font-black transition-transform active:scale-[0.98] disabled:opacity-60"

@@ -48,12 +48,15 @@ export function AskPage() {
   const [hopSeq, setHopSeq] = useState(0);
   const startBtnRef = useRef<HTMLButtonElement>(null);
   const mountedRef = useRef(false);
+  const stepRef = useRef<Step>("hello");
 
   useEffect(() => {
     const sync = () => {
       const next = readStepFromLocation();
+      const moved = next !== stepRef.current;
+      stepRef.current = next;
       setStep(next);
-      if (mountedRef.current) setFocusSeq((n) => n + 1);
+      if (mountedRef.current && moved) setFocusSeq((n) => n + 1);
     };
     sync();
     mountedRef.current = true;
@@ -76,9 +79,11 @@ export function AskPage() {
       const url = next === "chat" ? `${base}#chat` : next === "form" ? `${base}#gui` : base;
       const currentState = typeof window.history.state === "object" && window.history.state !== null ? window.history.state : {};
       if (window.location.pathname + window.location.search + window.location.hash !== url || currentState.askStep !== next) {
-        window.history.pushState({ ...currentState, askStep: next }, "", url);
+        // Next.js adds its own fields; copying them here would make it miss the new address
+        window.history.pushState({ askStep: next }, "", url);
       }
     }
+    stepRef.current = next;
     setStep(next);
     setFocusSeq((n) => n + 1);
   }, []);
@@ -102,6 +107,15 @@ export function AskPage() {
     const share = formatGuessShare(reply);
     setGuessTurns((prev) => ({ ...prev, [g.id]: { optionId, waiting: false, share } }));
     setHopSeq((n) => n + 1);
+  };
+
+  /** Back into the game where it was left; a finished game starts over. */
+  const startGuess = () => {
+    if (GUESSES.every((g) => guessTurns[g.id] && !guessTurns[g.id].waiting)) {
+      setGuessIndex(0);
+      setGuessTurns({});
+    }
+    navigate("guess");
   };
 
   const handleNextGuess = () => {
@@ -311,7 +325,7 @@ export function AskPage() {
               <button
                 ref={startBtnRef}
                 type="button"
-                onClick={() => navigate("guess")}
+                onClick={startGuess}
                 className="on-amber inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full px-6 text-[17px] font-black transition-transform active:scale-[0.98]"
               >
                 <span>{ASK.start}</span>
@@ -355,7 +369,7 @@ export function AskPage() {
               onSubmitText={handleSubmitChat}
               onPassToForm={(turn) => openFormWithDraft(turn.question, turn.suggest, turn.topic)}
               onOpenForm={() => openFormWithDraft()}
-              onStartGuess={() => navigate("guess")}
+              onStartGuess={startGuess}
             />
           )}
 
@@ -365,7 +379,7 @@ export function AskPage() {
               focusTrigger={step === "form" ? focusSeq : 0}
               onStatusChange={handleFormStatus}
               onBackToChat={() => navigate("chat")}
-              onStartGuess={() => navigate("guess")}
+              onStartGuess={startGuess}
             />
           </div>
         </div>

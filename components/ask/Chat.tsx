@@ -49,6 +49,7 @@ export function Chat({
     if (!trimmed || busy) return;
     setText("");
     onSubmitText(trimmed);
+    inputRef.current?.focus({ preventScroll: true });
   };
 
   return (

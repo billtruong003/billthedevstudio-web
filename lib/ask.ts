@@ -51,7 +51,7 @@ export function matchFaq(text: string): Faq | null {
   let best: { faq: Faq; rank: number; len: number } | null = null;
   for (const faq of FAQ) {
     const rank = TIER_RANK[faq.tier];
-    for (const raw of faq.keys) {
+    for (const raw of faq.q ? [faq.q, ...faq.keys] : faq.keys) {
       const key = normalizeAsk(raw);
       if (!key || !padded.includes(` ${key} `)) continue;
       if (!best || rank > best.rank || (rank === best.rank && key.length > best.len)) {
