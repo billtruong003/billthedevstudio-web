@@ -1,141 +1,60 @@
 "use client";
 
-import { useEffect } from "react";
-import { AnimatePresence, motion, useAnimationControls } from "framer-motion";
-import clsx from "clsx";
+import { motion } from "framer-motion";
+import { useLite } from "@/components/motion";
 import { ASK, type FoxPose, type Pose } from "@/content/ask";
 import { asset } from "@/lib/site";
-import { useLite } from "@/components/motion";
 
-export type StageSpeech = {
-  you?: string;
-  badge?: string;
-  badgeTone?: "right" | "wrong" | "kept";
-  lines: string[];
-  thinking?: boolean;
-  speechKey: string;
-};
+export type Scene = { line: string; lucy: Pose; fox: FoxPose };
 
-/** Visual-novel stage: Lucy (left) and the fox Bill (right) on one ground line above Lucy's dialogue box. */
-export function Stage({
-  lucyPose,
-  foxPose,
-  hopSeq,
-  speech,
-}: {
-  lucyPose: Pose;
-  foxPose: FoxPose;
-  hopSeq: number;
-  speech: StageSpeech;
-}) {
-  const reduce = useLite();
-  const talk = useAnimationControls();
-  const hop = useAnimationControls();
-
-  useEffect(() => {
-    if (reduce || speech.thinking) return;
-    talk.start({
-      y: [0, -5, 0, -3.5, 0, -2, 0],
-      transition: { duration: 0.85, ease: "easeInOut", times: [0, 0.15, 0.32, 0.5, 0.68, 0.84, 1] },
-    });
-  }, [speech.speechKey, speech.thinking, reduce, talk]);
-
-  useEffect(() => {
-    if (reduce || hopSeq === 0) return;
-    hop.start({
-      y: [0, -18, 0, -7, 0],
-      scaleY: [1, 1.04, 0.96, 1.01, 1],
-      transition: { duration: 0.52, ease: "easeOut", times: [0, 0.3, 0.62, 0.82, 1] },
-    });
-  }, [hopSeq, reduce, hop]);
+export function Stage({ line, lucy, fox, hopSeq, compact }: Scene & { hopSeq: number; compact: boolean }) {
+  const lite = useLite();
+  const [intro, ending] = ASK.title.split("Bill");
 
   return (
-    <div className="flex flex-col">
-      <div
-        aria-hidden="true"
-        className="relative flex items-end justify-center overflow-hidden sm:justify-between rounded-t-2xl border border-b-0 border-line bg-sheet px-3 pt-2.5 sm:px-7 sm:pt-5"
+    <div className="relative isolate flex flex-col overflow-hidden bg-[#031943] lg:min-h-[min(53vw,665px)]">
+      {/* Room and desk share a bottom anchor. Only the ceiling can be cropped. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 aspect-[4/3] lg:aspect-[4/5]">
+        <picture>
+          <source media="(min-width: 1024px)" srcSet={asset("/img/ask/phong-doc.webp")} width={1440} height={1800} />
+          <img src={asset("/img/ask/phong-ngang.webp")} width={1440} height={1080} alt="" loading="eager" fetchPriority="high" className="h-full w-full" />
+        </picture>
+        <img
+          src={asset(`/img/lucy/lucy-${lucy}.webp`)}
+          width={512}
+          height={512}
+          alt=""
+          className="absolute bottom-[9%] left-[6%] w-[40%] lg:bottom-[5%] lg:left-[1%] lg:w-[49%]"
+        />
+        <motion.img
+          key={hopSeq}
+          src={asset(`/img/ask/bill-${fox}.webp`)}
+          width={720}
+          height={534}
+          alt=""
+          animate={lite || !hopSeq ? undefined : { y: [0, -8, 0] }}
+          transition={{ duration: 0.36 }}
+          className="absolute bottom-[9%] left-[42%] w-[55%] lg:bottom-[5%] lg:left-[37%] lg:w-[68%]"
+        />
+        <picture>
+          <source media="(min-width: 1024px)" srcSet={asset("/img/ask/ban-doc.webp")} width={1440} height={134} />
+          <img src={asset("/img/ask/ban-ngang.webp")} width={1440} height={142} alt="" className="absolute inset-x-0 bottom-0 w-full" />
+        </picture>
+      </div>
+      {/* on a phone the title gives its room to the game and the answers */}
+      <h1 className={`${compact ? "max-lg:sr-only " : ""}mb-2.5 mt-3.5 text-center text-[clamp(23px,6.5vw,34px)] font-black leading-[1.06] tracking-[-0.04em] text-white [text-shadow:0_4px_#101129] lg:mb-6 lg:ml-[8%] lg:mt-10 lg:text-left lg:text-[min(4.65vw,68px)]`}>
+        {intro}<span className="text-amber">Bill</span> <span className="lg:block">{ending}</span>
+      </h1>
+      <motion.div
+        key={line}
+        initial={lite ? false : { y: 4 }}
+        animate={{ y: 0 }}
+        className={`${compact ? "max-lg:mt-3 " : "mt-auto "}relative mx-[4%] lg:mt-auto rounded-[15px] bg-[#e2dbff] px-3.5 py-2.5 text-[14px] font-extrabold leading-snug text-[#211d3c] shadow-[0_5px_#101127] sm:text-[17px] lg:mx-[8%] lg:rounded-[23px] lg:px-6 lg:py-4 lg:text-[19px]`}
       >
-        {/* Lucy bust on the left, standing flush on the ground line */}
-        <motion.div animate={talk} className="origin-bottom">
-          <div className={speech.thinking ? "lucy-think" : "lucy-idle"}>
-            <div className="lucy-breathe-soft relative h-[132px] w-[132px] origin-bottom sm:h-[168px] sm:w-[168px] lg:h-[208px] lg:w-[208px]">
-              <AnimatePresence initial={false}>
-                <motion.img
-                  key={lucyPose}
-                  src={asset(`/img/lucy/lucy-${lucyPose}.webp`)}
-                  alt=""
-                  width={512}
-                  height={512}
-                  draggable={false}
-                  className="absolute inset-0 block h-full w-full origin-bottom object-contain object-bottom"
-                  initial={reduce ? false : { opacity: 0, y: 10, scaleY: 0.96, scaleX: 1.03 }}
-                  animate={{ opacity: 1, y: 0, scaleY: 1, scaleX: 1, transition: { type: "spring", stiffness: 500, damping: 18, opacity: { duration: 0.12 } } }}
-                  exit={reduce ? undefined : { opacity: 0, y: -5, transition: { duration: 0.16, ease: "easeOut" } }}
-                />
-              </AnimatePresence>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Bill, shot from his 3D model (no legs, so he stands behind the dialogue box); every pose has the same frame */}
-        <motion.div animate={hop} className="origin-bottom">
-          <div className="relative flex h-[148px] items-end justify-end sm:h-[192px] lg:h-[236px]">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.img
-                key={foxPose}
-                src={asset(`/img/ask/bill-${foxPose}.webp`)}
-                alt=""
-                width={720}
-                height={534}
-                draggable={false}
-                className="block h-full w-auto origin-bottom object-contain object-bottom"
-                initial={reduce ? false : { opacity: 0, y: 10, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 460, damping: 22, opacity: { duration: 0.12 } } }}
-                exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.14 } }}
-              />
-            </AnimatePresence>
-          </div>
-        </motion.div>
-      </div>
-
-      {/* Lucy's visual-novel dialogue box; top border IS the characters' ground line */}
-      <div className="relative min-h-[108px] rounded-b-2xl border-2 border-lav bg-card px-4 pb-3.5 pt-5 sm:min-h-[132px] sm:px-5 sm:pb-4 sm:pt-6">
-        <span className="absolute -top-3.5 left-3.5 rounded-md bg-lav px-3 py-0.5 text-[13px] font-black tracking-[0.06em] text-[#1B1640]">
-          L.U.C.Y
-        </span>
-        <div aria-live="polite" aria-atomic="true" className="flex flex-col gap-1.5">
-          {speech.you && (
-            <p className="m-0 text-[14px] font-bold leading-snug text-lav">{speech.you}</p>
-          )}
-          {speech.thinking ? (
-            <p className="m-0 mt-1.5 flex items-center gap-1.5 py-1" role="status" aria-label={ASK.chat.thinking}>
-              <span className="lucy-dot" />
-              <span className="lucy-dot" />
-              <span className="lucy-dot" />
-            </p>
-          ) : (
-            <div key={speech.speechKey} className="flex flex-col gap-1.5">
-              {speech.badge && (
-                <p
-                  className={clsx(
-                    "m-0 text-[15px] font-black leading-snug",
-                    speech.badgeTone === "right" && "text-amber",
-                    speech.badgeTone === "kept" && "text-lav",
-                    speech.badgeTone === "wrong" && "text-white",
-                  )}
-                >
-                  {speech.badge}
-                </p>
-              )}
-              {speech.lines.map((line, i) => (
-                <p key={i} className="m-0 text-[15px] leading-relaxed text-soft sm:text-[16px]">
-                  {line}
-                </p>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+        <b className="mr-1 text-[#6044a7]">{ASK.lucy}</b> {line}
+        <span className="absolute left-[21%] top-[99%] border-[9px] border-transparent border-l-[4px] border-t-[16px] border-l-[#e2dbff] border-t-[#e2dbff]" />
+      </motion.div>
+      <div className="pt-[50%] lg:pt-[61%]" />
     </div>
   );
 }

@@ -185,3 +185,8 @@ html.lite { scroll-behavior: auto; }
 @keyframes lucy-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes lucy-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
 .lite :is(.lucy-breathe, .lucy-breathe-soft, .lucy-idle, .lucy-think, .lucy-sway, .lucy-pop, .lucy-rise, .lucy-swap, .lucy-type, .lucy-dot) { animation: none; } .lite .lucy-dot { opacity: .8; }
+
+/* Ask panel */
+.ask-heading { @apply mb-3 text-[22px] font-black leading-tight tracking-tight text-white sm:mb-4 sm:text-[29px]; }
+.ask-primary { @apply flex min-h-[49px] w-full items-center justify-center gap-2 rounded-xl bg-[#fca334] px-3 text-[17px] font-black text-[#251708] shadow-[0_3px_#ae5d19] hover:bg-amber disabled:opacity-60 sm:min-h-[54px] sm:text-[18px]; }
+.ask-reply { @apply my-3 rounded-lg border-l-4 border-lav bg-sheet px-4 py-3 font-semibold sm:my-4; }

@@ -3,7 +3,7 @@
 // bill = she never answers, Bill does (also for anything he has not approved yet); private = she declines.
 
 export type Pose = "wave" | "explain" | "present" | "think" | "neutral";
-export type FoxPose = "smug" | "shrug" | "shock" | "think" | "cheer" | "point";
+export type FoxPose = "glance" | "smug" | "shrug" | "shock" | "think" | "cheer" | "point";
 export type Tier = "public" | "story" | "bill" | "private";
 
 export type Guess = {
@@ -88,7 +88,7 @@ export const FAQ: Faq[] = [
     a: "Thông tin này là chuyện riêng của anh Bill nên mình không chia sẻ được. Bạn hỏi mình chuyện khác nhé." },
 ];
 
-export const QUESTION_TOPICS = ["Bản thân", "Học vấn", "Công việc", "Game dev", "Studio", "Thu nhập", "AI", "Nhân vật", "Khác"];
+export const QUESTION_TOPICS = ["Bản thân", "Học vấn", "Công việc", "Game dev", "Studio", "Thu nhập", "AI", "Nhân vật", "Animation", "Khác"];
 
 export const DONATE_TIERS = [
   { amount: 10000, label: "Thêm hành" },
@@ -102,26 +102,35 @@ export const ASK = {
   metaTitle: "Hỏi Bill bất cứ điều gì",
   metaDescription: "Đoán thử Bill là người thế nào, trò chuyện với Lucy và gửi câu hỏi cho video Q&A của Bill The Dev.",
   title: "Hỏi Bill bất cứ điều gì",
-  hello: [
-    "Xin chào, mình là Lucy, trợ lý của Bill.",
-    "Hiện tại anh Bill đang bận làm một tựa game mà mình cũng không hiểu tại sao anh ấy lại quyết định làm nó.",
-    "Trong lúc chờ thì bạn muốn biết gì về anh ấy nào?",
-  ],
-  start: "Đoán thử về Bill", skipToChat: "Hỏi Lucy luôn", skipToSend: "Gửi câu hỏi cho Bill",
+  tabs: { label: "Bạn muốn làm gì?", form: "Hỏi Bill", chat: "Hỏi Lucy", guess: "Đoán thử" },
+  lucy: "Lucy",
   guess: {
-    title: "Bạn nghĩ Bill là người thế nào?", right: "Bạn đoán đúng rồi.", wrong: "Chưa đúng rồi.", kept: "Đáp án để dành cho video.",
+    lead: "Bạn thử đoán đi. Để mình xem anh Bill có dám công bố đáp án không.",
+    reactions: [
+      "Anh Bill định giữ bí mật đến lúc lên video.",
+      "Mình có cả số liệu học bổng đây.",
+      "Anh ấy đi làm cũng nhiều nơi đấy.",
+      "Anh Bill lại quên tính mình rồi.",
+      "Đến đây thì anh ấy bảo mình im lặng.",
+      "Nhìn đôi tai kia là biết rồi.",
+    ],
+    picked: "Bạn chọn", correct: "Đáp án", replay: "Chơi lại",
+    right: "Bạn đoán đúng rồi.", wrong: "Chưa đúng rồi.", kept: "Đáp án để dành cho video.",
     same: "{p}% trong {n} người cũng đoán giống bạn.", first: "Bạn là một trong những người đoán đầu tiên, nên chưa có gì để so sánh.",
     offline: "Mình chưa lấy được số liệu của mọi người.", next: "Câu tiếp theo", done: "Xong rồi, qua hỏi Lucy", progress: "Câu {i} trên {n}", skip: "Bỏ qua phần đoán",
   },
   chat: {
-    title: "Trò chuyện với Lucy", lead: "Bạn chọn một câu có sẵn hoặc tự gõ câu của mình.", placeholder: "Bạn muốn hỏi gì về Bill?", send: "Hỏi",
+    title: "Trò chuyện với Lucy", lead: "Anh Bill cho mình nói vài chuyện thôi. Bạn thử hỏi xem.", placeholder: "Bạn muốn hỏi gì về Bill?", send: "Hỏi",
+    more: "Bạn còn muốn biết gì về anh ấy nữa không?", declined: "Bạn hỏi mình chuyện khác nhé.", list: "{n} câu hỏi có sẵn",
     pass: "Gửi câu này cho Bill", thinking: "Lucy đang nghĩ", error: "Mình đang không trả lời được. Bạn gửi thẳng câu này cho anh Bill nhé.", busy: "Bạn hỏi nhanh quá, chờ mình một chút nhé.", ai: "Lucy là AI nên có thể trả lời sai.",
   },
   form: {
-    title: "Gửi câu hỏi cho Bill", lead: "Anh Bill sẽ chọn câu hỏi cho video Q&A theo nội dung, có donate hay không cũng như nhau.",
-    question: "Câu hỏi của bạn", topic: "Chủ đề", name: "Tên hoặc nickname", anonymous: "Gửi ẩn danh", onVideo: "Mình đồng ý cho câu hỏi và tên hiện trong video",
+    title: "Gửi câu hỏi cho video Q&A", lead: "Anh Bill bảo “sắp xong” từ hôm qua rồi. Bạn cứ hỏi trước nhé.",
+    suggesting: "Mình thử hỏi theo cách khác. Bạn thích câu nào hơn?",
+    placeholder: "Bạn muốn hỏi anh Bill điều gì?", nickname: "Tên của bạn", thanks: "Giờ thì đến lượt anh Bill nghĩ câu trả lời.",
+    question: "Câu hỏi của bạn", topic: "Chủ đề", name: "Tên hoặc biệt danh", anonymous: "Gửi ẩn danh", onVideo: "Mình đồng ý cho câu hỏi và tên hiện trong video",
     suggest: "Lucy gợi ý một cách hỏi khác", use: "Dùng câu này", keep: "Giữ câu của mình", similar: "Có {n} người đã hỏi câu gần giống vậy. Bạn vẫn gửi được, mình sẽ gom chung lại.",
-    send: "Gửi câu hỏi", sending: "Đang gửi", failed: "Chưa gửi được. Câu hỏi của bạn vẫn còn ở đây, bạn thử lại giúp mình nhé.", limited: "Hôm nay bạn gửi nhiều câu rồi, mai quay lại nhé.", short: "Câu hỏi hơi ngắn, bạn viết thêm một chút nhé.",
+    send: "Gửi câu hỏi cho Bill", sending: "Đang gửi", failed: "Chưa gửi được. Câu hỏi của bạn vẫn còn ở đây, bạn thử lại giúp mình nhé.", limited: "Hôm nay bạn gửi nhiều câu rồi, mai quay lại nhé.", short: "Câu hỏi hơi ngắn, bạn viết thêm một chút nhé.",
     note: "Mình chỉ lưu câu hỏi, chủ đề và tên bạn ghi ở đây. Bạn đừng gửi thông tin riêng tư nhé.", sentTitle: "Đã gửi cho anh Bill", sent: "Cảm ơn bạn. Mã câu hỏi của bạn là", another: "Gửi thêm câu nữa",
   },
   donate: {

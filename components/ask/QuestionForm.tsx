@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ASK, QUESTION_TOPICS } from "@/content/ask";
 import { fetchSimilarCount, postQuestion } from "@/lib/ask";
+import { Icon } from "@/components/icons";
+import { Reply } from "./Reply";
 import { Donate } from "./Donate";
 
 export type FormDraft = {
@@ -24,15 +26,13 @@ function validTopic(topic?: string): string {
 export function QuestionForm({
   draft,
   focusTrigger,
+  onSuggestionChange,
   onStatusChange,
-  onBackToChat,
-  onStartGuess,
 }: {
   draft: FormDraft | null;
   focusTrigger: number;
+  onSuggestionChange: (visible: boolean) => void;
   onStatusChange: (status: FormStatus, code?: string) => void;
-  onBackToChat: () => void;
-  onStartGuess: () => void;
 }) {
   const [question, setQuestion] = useState(draft?.question ?? "");
   const [suggest, setSuggest] = useState<string | undefined>(draft?.suggest);
@@ -57,6 +57,7 @@ export function QuestionForm({
     if (!draft || draft.id === appliedDraftId.current) return;
     appliedDraftId.current = draft.id;
     setQuestion(draft.question);
+    setOnVideo(false);
     setSuggest(draft.suggest);
     setTopic(validTopic(draft.topic));
     setSimilar(0);
@@ -88,8 +89,8 @@ export function QuestionForm({
 
   useEffect(() => {
     const seq = ++similarSeq.current;
+    setSimilar(0);
     if (trimmed.length < 8 || status === "sent") {
-      setSimilar(0);
       return;
     }
     const ctrl = new AbortController();
@@ -113,7 +114,7 @@ export function QuestionForm({
     if (sendingRef.current) return;
     if (trimmed.length < 8) {
       updateStatus("short");
-      textareaRef.current?.focus();
+      textareaRef.current?.focus({ preventScroll: true });
       return;
     }
     sendingRef.current = true;
@@ -141,6 +142,7 @@ export function QuestionForm({
 
   const resetForAnother = () => {
     setQuestion("");
+    setOnVideo(false);
     setSuggest(undefined);
     setSimilar(0);
     setSentCode("");
@@ -149,42 +151,34 @@ export function QuestionForm({
 
   const showSuggest = Boolean(suggest && suggest.trim() && suggest.trim() !== trimmed);
 
+  useEffect(() => {
+    onSuggestionChange(showSuggest);
+  }, [showSuggest, onSuggestionChange]);
+
   if (status === "sent" && sentCode) {
     return (
-      <section aria-labelledby="ask-sent-heading" className="flex flex-col gap-4 rounded-2xl border border-line bg-card p-4 sm:p-6">
-        <div className="flex flex-col gap-1.5 rounded-xl border border-amber/50 bg-sheet p-4">
-          <h2
-            id="ask-sent-heading"
-            ref={sentHeadingRef}
-            tabIndex={-1}
-            className="m-0 text-[20px] font-black text-white !outline-none sm:text-[24px]"
-          >
-            {ASK.form.sentTitle}
-          </h2>
-          <p className="m-0 text-[15px] text-soft">{ASK.form.sent}</p>
-          <p className="m-0 mt-1 text-[28px] font-black tracking-[0.08em] text-amber sm:text-[32px]">
-            {sentCode}
-          </p>
-        </div>
-
+      <section aria-labelledby="ask-sent-heading" className="flex flex-col gap-4">
+        <Reply>
+          <div className="flex flex-col gap-1.5 rounded-xl border border-amber/50 bg-sheet p-4">
+            <h2
+              id="ask-sent-heading"
+              ref={sentHeadingRef}
+              tabIndex={-1}
+              className="m-0 text-[20px] font-black text-white !outline-none sm:text-[24px]"
+            >
+              {ASK.form.sentTitle}
+            </h2>
+            <p className="m-0 text-[15px] text-soft">{ASK.form.sent}</p>
+            <p className="m-0 mt-1 text-[28px] font-black tracking-[0.08em] text-amber sm:text-[32px]">
+              {sentCode}
+            </p>
+          </div>
+        </Reply>
         <Donate code={sentCode} />
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-          <button
-            type="button"
-            onClick={resetForAnother}
-            className="on-amber inline-flex min-h-[48px] items-center justify-center rounded-full px-6 text-[16px] font-black transition-transform active:scale-[0.98]"
-          >
-            {ASK.form.another}
-          </button>
-          <button
-            type="button"
-            onClick={onBackToChat}
-            className="inline-flex min-h-[44px] items-center text-[14px] font-bold text-white underline decoration-lav/60 underline-offset-4 hover:text-lav"
-          >
-            {ASK.skipToChat}
-          </button>
-        </div>
+        <button type="button" onClick={resetForAnother} className="ask-primary">
+          {ASK.form.another}
+        </button>
       </section>
     );
   }
@@ -199,175 +193,156 @@ export function QuestionForm({
           : null;
 
   return (
-    <section aria-labelledby="ask-form-heading" className="flex flex-col gap-3.5 rounded-2xl border border-line bg-card p-4 sm:gap-4 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 id="ask-form-heading" className="m-0 text-[18px] font-black leading-tight text-white sm:text-[22px]">
-          {ASK.form.title}
-        </h2>
-      </div>
-
-      {showSuggest && suggest && (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-lav/60 bg-sheet p-3.5">
-          <p className="m-0 text-[13px] font-black text-lav">{ASK.form.suggest}</p>
-          <p className="m-0 text-[15px] font-bold leading-snug text-white">{suggest}</p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setQuestion(suggest);
+    <section aria-labelledby="ask-form-heading">
+      <h2 id="ask-form-heading" className="ask-heading">{ASK.form.title}</h2>
+      <form onSubmit={handleSubmit} noValidate>
+        <fieldset disabled={status === "sending"} className="flex min-w-0 flex-col gap-1.5 sm:gap-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="ask-question" className="text-[14px] font-extrabold sm:text-[15px]">
+              {ASK.form.question}
+            </label>
+            <textarea
+              id="ask-question"
+              ref={textareaRef}
+              value={question}
+              onChange={(e) => {
+                setQuestion(e.target.value);
                 setSuggest(undefined);
-                if (status === "short") updateStatus("idle");
-                textareaRef.current?.focus();
+                if (status !== "idle") updateStatus("idle");
               }}
-              className="inline-flex min-h-[44px] items-center rounded-xl bg-lav px-4 text-[14px] font-black text-[#1B1640]"
-            >
-              {ASK.form.use}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSuggest(undefined);
-                textareaRef.current?.focus();
-              }}
-              className="inline-flex min-h-[44px] items-center rounded-xl border border-line2 bg-card px-4 text-[14px] font-bold text-soft hover:border-white hover:text-white"
-            >
-              {ASK.form.keep}
-            </button>
+              rows={3}
+              placeholder={ASK.form.placeholder}
+              aria-describedby="ask-note"
+              maxLength={500}
+              required
+              className="h-[82px] w-full resize-y sm:h-[123px] rounded-xl border border-line3 bg-sheet px-3.5 py-2.5 text-[16px] leading-relaxed text-white placeholder:text-faint focus:border-amber focus:outline-none"
+            />
+            {similar >= 1 && (
+              <p aria-live="polite" className="m-0 text-[14px] font-bold leading-snug text-label">
+                {ASK.form.similar.replace("{n}", String(similar))}
+              </p>
+            )}
           </div>
-        </div>
-      )}
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3.5">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="ask-question" className="text-[14px] font-bold text-soft">
-            {ASK.form.question}
-          </label>
-          <textarea
-            id="ask-question"
-            ref={textareaRef}
-            value={question}
-            onChange={(e) => {
-              setQuestion(e.target.value);
-              if (status === "short") updateStatus("idle");
-            }}
-            rows={4}
-            maxLength={500}
-            required
-            className="w-full resize-y rounded-xl border border-line2 bg-sheet px-3.5 py-2.5 text-[16px] leading-relaxed text-white placeholder:text-faint focus:border-amber focus:outline-none"
-          />
-          {similar >= 1 && (
-            <p aria-live="polite" className="m-0 text-[14px] font-bold leading-snug text-label">
-              {ASK.form.similar.replace("{n}", String(similar))}
-            </p>
+          {showSuggest && suggest && (
+            <div className="flex flex-col gap-2.5 rounded-lg border-l-4 border-lav/60 bg-sheet p-3">
+              <p className="m-0 text-[13px] font-black text-lav">{ASK.form.suggest}</p>
+              <p className="m-0 text-[14px] leading-snug text-soft">{suggest}</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuestion(suggest);
+                    setSuggest(undefined);
+                    if (status !== "idle") updateStatus("idle");
+                    textareaRef.current?.focus();
+                  }}
+                  className="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[14px] font-bold text-lav hover:bg-raise"
+                >
+                  {ASK.form.use}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSuggest(undefined);
+                    textareaRef.current?.focus();
+                  }}
+                  className="inline-flex min-h-[44px] items-center rounded-xl px-2 text-[14px] font-extrabold sm:text-[15px] hover:border-white hover:text-white"
+                >
+                  {ASK.form.keep}
+                </button>
+              </div>
+            </div>
           )}
-        </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="ask-topic" className="text-[14px] font-bold text-soft">
-              {ASK.form.topic}
-            </label>
-            <select
-              id="ask-topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              className="min-h-[46px] rounded-xl border border-line2 bg-sheet px-3 text-[16px] font-bold text-white focus:border-amber focus:outline-none"
-            >
-              {QUESTION_TOPICS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ask-topic" className="text-[14px] font-extrabold sm:text-[15px]">
+                {ASK.form.topic}
+              </label>
+              <select
+                id="ask-topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className="min-h-[46px] min-w-0 rounded-xl border border-line3 bg-sheet px-3 text-[16px] font-bold text-white focus:border-amber focus:outline-none"
+              >
+                {QUESTION_TOPICS.map((t) => (
+                  <option key={t} value={t}>
+                    {t}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ask-name" className="text-[14px] font-extrabold sm:text-[15px]">
+                {ASK.form.name}
+              </label>
+              <input
+                id="ask-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder={ASK.form.nickname}
+                maxLength={40}
+                disabled={anonymous}
+                autoComplete="nickname"
+                className="min-h-[46px] min-w-0 rounded-xl border border-line3 bg-sheet px-3.5 text-[16px] text-white placeholder:text-faint focus:border-amber focus:outline-none disabled:cursor-not-allowed disabled:opacity-45"
+              />
+            </div>
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="ask-name" className="text-[14px] font-bold text-soft">
-              {ASK.form.name}
+          <div className="flex flex-col">
+            <label htmlFor="ask-anon" className="flex min-h-[44px] cursor-pointer select-none items-center gap-2.5 text-[14px] font-bold sm:text-[15px]">
+              <input
+                id="ask-anon"
+                type="checkbox"
+                checked={anonymous}
+                onChange={(e) => setAnonymous(e.target.checked)}
+                className="h-5 w-5 flex-none rounded accent-[#FFB84D]"
+              />
+              <span>{ASK.form.anonymous}</span>
             </label>
+
+            <label htmlFor="ask-video" className="flex min-h-[44px] cursor-pointer select-none items-center gap-2.5 text-[14px] font-bold sm:text-[15px]">
+              <input
+                id="ask-video"
+                type="checkbox"
+                checked={onVideo}
+                onChange={(e) => setOnVideo(e.target.checked)}
+                className="h-5 w-5 flex-none rounded accent-[#FFB84D]"
+              />
+              <span>{ASK.form.onVideo}</span>
+            </label>
+          </div>
+
+          {/* Off-screen honeypot: bots fill it, keyboard & screen-reader users never touch it */}
+          <div aria-hidden="true" className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden opacity-0">
             <input
-              id="ask-name"
+              name="website"
               type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              maxLength={40}
-              disabled={anonymous}
-              autoComplete="nickname"
-              className="min-h-[46px] rounded-xl border border-line2 bg-sheet px-3.5 text-[16px] text-white placeholder:text-faint focus:border-amber focus:outline-none disabled:cursor-not-allowed disabled:opacity-45"
+              aria-label="website"
+              value={website}
+              onChange={(e) => setWebsite(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
             />
           </div>
-        </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="ask-anon" className="flex min-h-[44px] cursor-pointer select-none items-center gap-3 text-[15px] font-bold text-soft">
-            <input
-              id="ask-anon"
-              type="checkbox"
-              checked={anonymous}
-              onChange={(e) => setAnonymous(e.target.checked)}
-              className="h-5 w-5 flex-none rounded accent-[#FFB84D]"
-            />
-            <span>{ASK.form.anonymous}</span>
-          </label>
+          {alertMessage && (
+            <Reply trigger={status}>
+              <p role="alert" className="m-0 rounded-xl border border-[#FFB4A8]/40 bg-[#FFB4A8]/10 px-3.5 py-2.5 text-[15px] font-bold text-[#FFB4A8]">
+                {alertMessage}
+              </p>
+            </Reply>
+          )}
 
-          <label htmlFor="ask-video" className="flex min-h-[44px] cursor-pointer select-none items-center gap-3 text-[15px] font-bold text-soft">
-            <input
-              id="ask-video"
-              type="checkbox"
-              checked={onVideo}
-              onChange={(e) => setOnVideo(e.target.checked)}
-              className="h-5 w-5 flex-none rounded accent-[#FFB84D]"
-            />
-            <span>{ASK.form.onVideo}</span>
-          </label>
-        </div>
-
-        {/* Off-screen honeypot: bots fill it, keyboard & screen-reader users never touch it */}
-        <div aria-hidden="true" className="pointer-events-none fixed -left-[9999px] top-0 h-px w-px overflow-hidden opacity-0">
-          <input
-            name="website"
-            type="text"
-            aria-label="website"
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            tabIndex={-1}
-            autoComplete="off"
-          />
-        </div>
-
-        {alertMessage && (
-          <p role="alert" className="m-0 rounded-xl border border-[#FFB4A8]/40 bg-[#FFB4A8]/10 px-3.5 py-2.5 text-[15px] font-bold text-[#FFB4A8]">
-            {alertMessage}
-          </p>
-        )}
-
-        <p className="m-0 text-[13px] leading-relaxed text-muted">{ASK.form.note}</p>
-
-        <button
-          ref={submitRef}
-          type="submit"
-          disabled={status === "sending"}
-          className="on-amber inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-7 text-[17px] font-black transition-transform active:scale-[0.98] disabled:opacity-60"
-        >
-          {status === "sending" ? ASK.form.sending : ASK.form.send}
-        </button>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
-          <button
-            type="button"
-            onClick={onStartGuess}
-            className="inline-flex min-h-[44px] items-center text-[14px] font-bold text-muted underline decoration-line3 underline-offset-4 hover:text-white"
-          >
-            {ASK.start}
+          <button ref={submitRef} type="submit" disabled={status === "sending"} className="ask-primary">
+            {status === "sending" ? ASK.form.sending : ASK.form.send}
+            <Icon name="send" size={20} />
           </button>
-          <button
-            type="button"
-            onClick={onBackToChat}
-            className="inline-flex min-h-[44px] items-center text-[14px] font-bold text-white underline decoration-lav/60 underline-offset-4 hover:text-lav"
-          >
-            {ASK.skipToChat}
-          </button>
-        </div>
+          <p id="ask-note" className="mt-1 text-[13px] text-soft sm:text-[14px]">{ASK.form.note}</p>
+        </fieldset>
       </form>
     </section>
   );

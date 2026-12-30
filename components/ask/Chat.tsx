@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { Reply } from "./Reply";
 import clsx from "clsx";
 import { ASK, FAQ, type Faq } from "@/content/ask";
 import { Icon } from "@/components/icons";
@@ -19,47 +20,52 @@ export type ChatTurn = {
 export function Chat({
   busy,
   lastTurn,
-  focusTrigger,
+  active,
   onSelectFaq,
   onSubmitText,
   onPassToForm,
-  onOpenForm,
-  onStartGuess,
 }: {
   busy: boolean;
   lastTurn: ChatTurn | null;
-  focusTrigger: number;
+  active: boolean;
   onSelectFaq: (faq: Faq) => void;
   onSubmitText: (text: string) => void;
   onPassToForm: (turn: ChatTurn) => void;
-  onOpenForm: () => void;
-  onStartGuess: () => void;
 }) {
   const [text, setText] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    if (focusTrigger === 0) return;
-    inputRef.current?.focus({ preventScroll: true });
-  }, [focusTrigger]);
+  const [expanded, setExpanded] = useState(true);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = text.trim();
     if (!trimmed || busy) return;
     setText("");
+    setExpanded(false);
     onSubmitText(trimmed);
     inputRef.current?.focus({ preventScroll: true });
   };
 
   return (
-    <section aria-labelledby="ask-chat-heading" className="flex flex-col gap-3.5 rounded-2xl border border-line bg-card p-4 sm:gap-4 sm:p-6">
-      <div className="flex flex-col gap-1">
-        <h2 id="ask-chat-heading" className="m-0 text-[18px] font-black leading-tight text-white sm:text-[22px]">
-          {ASK.chat.title}
-        </h2>
+    <section aria-labelledby="ask-chat-heading">
+      <h2 id="ask-chat-heading" className="ask-heading">{ASK.chat.title}</h2>
+      <div aria-live="polite" aria-atomic="true">
+        {active && lastTurn && (
+          <Reply trigger={lastTurn}>
+            <div className="ask-reply">
+              <strong>{lastTurn.question}</strong>
+              <p className="mt-1.5"><b className="text-lav">{ASK.lucy}</b> {busy ? ASK.chat.thinking : lastTurn.answer}</p>
+            </div>
+            {!busy && lastTurn.canPass && (
+              <button type="button" onClick={() => onPassToForm(lastTurn)} className="ask-primary mb-4">
+                {ASK.chat.pass}
+                <Icon name="arrow" size={18} />
+              </button>
+            )}
+          </Reply>
+        )}
       </div>
-
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <label htmlFor="ask-chat-q" className="sr-only">
           {ASK.chat.placeholder}
@@ -84,58 +90,37 @@ export function Chat({
         </button>
       </form>
 
-      {!busy && lastTurn?.canPass && (
-        <button
-          type="button"
-          onClick={() => onPassToForm(lastTurn)}
-          className="on-amber inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full px-5 text-[16px] font-black transition-transform active:scale-[0.98]"
-        >
-          <span>{ASK.chat.pass}</span>
-          <Icon name="arrow" size={18} />
-        </button>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        {VISIBLE_FAQ.map((faq) => {
-          const active = lastTurn?.faqId === faq.id;
-          return (
-            <button
-              key={faq.id}
-              type="button"
-              disabled={busy}
-              onClick={() => onSelectFaq(faq)}
-              className={clsx(
-                "min-h-[44px] rounded-xl border px-3 py-2 text-left text-[14px] font-bold leading-snug transition-colors sm:text-[15px]",
-                active
-                  ? "border-lav bg-raise text-white"
-                  : "border-line2 bg-sheet text-soft hover:border-lav hover:text-white",
-                busy && "opacity-60",
-              )}
-            >
-              {faq.q}
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-col gap-2 border-t border-line pt-2.5">
-        <p className="m-0 text-[13px] text-faint">{ASK.chat.ai}</p>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <p className="mt-3 text-[14px] text-soft">{ASK.chat.ai}</p>
+      <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls="ask-list"
+        onClick={() => setExpanded(!expanded)}
+        className="mt-3 flex min-h-[46px] w-full items-center justify-between font-extrabold"
+      >
+        {ASK.chat.list.replace("{n}", String(VISIBLE_FAQ.length))}
+        <Icon name="down" size={18} className={expanded ? "rotate-180" : ""} />
+      </button>
+      <div id="ask-list" hidden={!expanded} className="thin-scrollbar max-h-[275px] overflow-auto">
+        {VISIBLE_FAQ.map((faq) => (
           <button
+            key={faq.id}
             type="button"
-            onClick={onStartGuess}
-            className="inline-flex min-h-[44px] items-center text-[14px] font-bold text-muted underline decoration-line3 underline-offset-4 hover:text-white"
+            disabled={busy}
+            onClick={() => {
+              setExpanded(false);
+              onSelectFaq(faq);
+              inputRef.current?.focus({ preventScroll: true });
+            }}
+            className={clsx(
+              "flex min-h-[48px] w-full items-center justify-between gap-2 border-b border-line2 px-1 py-2 text-left font-bold hover:bg-raise focus-visible:-outline-offset-4 disabled:opacity-60",
+              lastTurn?.faqId === faq.id ? "text-lav" : "text-white",
+            )}
           >
-            {ASK.start}
+            {faq.q}
+            <Icon name="right" size={18} className="flex-none text-lav" />
           </button>
-          <button
-            type="button"
-            onClick={onOpenForm}
-            className="inline-flex min-h-[44px] items-center text-[14px] font-bold text-white underline decoration-amber/60 underline-offset-4 hover:text-amber"
-          >
-            {ASK.skipToSend}
-          </button>
-        </div>
+        ))}
       </div>
     </section>
   );
